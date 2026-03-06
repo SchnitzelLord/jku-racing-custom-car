@@ -1,3 +1,4 @@
+import csv
 
 class EngineData:
     horsepower: float
@@ -12,7 +13,31 @@ class EngineData:
     coast_linearity: int
 
 def parse_engine_data(filename: str) -> EngineData:
-    pass
+    data = EngineData()
+    with open(filename) as csvfile:
+        reader = csv.DictReader(csvfile)
+        for row in reader:
+            match row[0]:
+                case 'bhp':
+                    data.horsepower = float(row[1])
+                case 'altitude_sensitivity':
+                    data.altitude_sensitivity = float(row[1])
+                case 'inertia':
+                    data.inertia = float(row[1])
+                case 'rev_limiter':
+                    data.rev_limiter = float(row[1])
+                case 'rev_limiter_frequency':
+                    data.rev_limiter_frequency = float(row[1])
+                case 'idle_rpm':
+                    data.idle_rpm = float(row[1])
+                case 'coast_rpm':
+                    data.coast_rpm = float(row[1])
+                case 'braking_torque':
+                    data.braking_torque_Nm = float(row[1])
+                case _:
+                    pass
+    data.coast_linearity = 0
+    return data
 
 def write_engine_data():
     pass
