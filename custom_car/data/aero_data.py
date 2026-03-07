@@ -11,5 +11,5 @@ def parse_aero_data(filename: str) -> AeroData:
         for row in reader:
             pass
 
-def write_aero_data():
+def write_aero_data(): #also needs to write in setup.ini
     pass

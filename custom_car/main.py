@@ -1,5 +1,5 @@
 from parser import Parser
-from template import Template
+from template_copier import Template
 from writer import write_data
 
 
