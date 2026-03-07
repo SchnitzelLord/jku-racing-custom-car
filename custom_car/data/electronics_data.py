@@ -20,7 +20,8 @@ class ElectronicsData:
 def parse_electronics_data(filename: str) -> ElectronicsData:
     data = ElectronicsData()
     with open(filename) as csvfile:
-        csvreader = csv.DictReader(csvfile)
+        csvreader = csv.reader(csvfile)
+        next(reader)
         for row in csvreader:
             match row[0]:
                 case 'ABS':

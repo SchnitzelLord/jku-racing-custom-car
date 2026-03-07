@@ -28,7 +28,8 @@ class CarData:
 
     def parse_general_data(self, filename: str):
         with open(filename) as csvfile:
-            reader = csv.DictReader(csvfile)
+            reader = csv.reader(csvfile)
+            next(reader)
             for row in reader:
                 match row[0]:
                     case 'mass':
@@ -48,16 +49,7 @@ class CarData:
         return self
 
     def parse_tyre_data(self, filename: str):
-        tyre_idx = -1
-        with open(filename) as csvfile:
-            reader = csv.DictReader(csvfile)
-            for row in reader:
-                match row[0]:
-                    case 'name':
-                        tyre_idx += 1
-                        self.tyres.append(parse_tyre_data(reader, tyre_idx))
-                    case _:
-                        pass
+        self.tyres.append(parse_tyre_data(filename))
 
 
     def write_car_data(self):

@@ -16,7 +16,8 @@ class DrivetrainData:
 def parse_drivetrain_data(filename: str) -> DrivetrainData:
     data = DrivetrainData()
     with open(filename) as csvfile:
-        reader = csv.DictReader(csvfile)
+        reader = csv.reader(csvfile)
+        next(reader)
         for row in reader:
             match row[0]:
                 case 'type':

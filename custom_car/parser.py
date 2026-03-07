@@ -1,4 +1,5 @@
 import os
+import re
 from custom_car.data.car_data import CarData
 from custom_car.data.aero_data import parse_aero_data
 from custom_car.data.battery_data import parse_battery_data
@@ -37,8 +38,8 @@ class Parser:
                     self.data.pitstop_data = parse_pitstop_data(self.input + 'pitstop.csv')
                 case 'suspension.csv':
                     self.data.suspension_data = parse_suspension_data(self.input + 'suspension.csv')
-                case 'tires.csv':
-                    self.data.parse_tyre_data(self.input + 'tires.csv')
+                case name if "tire" in name:
+                    self.data.parse_tyre_data(self.input + file.name)
                 case _:
                     pass
         return self.data

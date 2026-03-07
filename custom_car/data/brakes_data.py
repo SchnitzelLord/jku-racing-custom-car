@@ -9,7 +9,8 @@ class BrakeData:
 def parse_brake_data(filename: str) -> BrakeData:
     data = BrakeData()
     with open(filename) as csvfile:
-        reader = csv.DictReader(csvfile)
+        reader = csv.reader(csvfile)
+        next(reader)
         for row in reader:
             match row[0]:
                 case 'max_torque':

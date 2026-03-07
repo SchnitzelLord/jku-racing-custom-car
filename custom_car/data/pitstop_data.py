@@ -7,7 +7,8 @@ class Pitstop:
 def parse_pitstop_data(filename: str) -> Pitstop:
     data = Pitstop()
     with open(filename) as csvfile:
-        reader = csv.DictReader(csvfile)
+        reader = csv.reader(csvfile)
+        next(reader)
         for row in reader:
             match row[0]:
                 case 'tire_change_time_sec':

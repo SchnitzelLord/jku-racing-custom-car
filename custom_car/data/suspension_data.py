@@ -13,7 +13,8 @@ class SuspensionData:
 def parse_suspension_data(filename: str) -> SuspensionData:
     data = SuspensionData()
     with open(filename) as csvfile:
-        reader = csv.DictReader(csvfile)
+        reader = csv.reader(csvfile)
+        next(reader)
         for row in reader:
             match row[0]:
                 case 'wheelbase':

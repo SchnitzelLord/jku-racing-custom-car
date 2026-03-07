@@ -15,7 +15,8 @@ class EngineData:
 def parse_engine_data(filename: str) -> EngineData:
     data = EngineData()
     with open(filename) as csvfile:
-        reader = csv.DictReader(csvfile)
+        reader = csv.reader(csvfile)
+        next(reader)
         for row in reader:
             match row[0]:
                 case 'bhp':
