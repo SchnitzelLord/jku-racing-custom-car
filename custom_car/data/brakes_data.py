@@ -2,9 +2,10 @@ import csv
 
 
 class BrakeData:
-    max_torque: float
-    brake_toque_front_percentage: float
-    handbrake_torque_rear_percentage: float
+    def __init__(self):
+        self.max_torque: float = 0.0
+        self.brake_toque_front_percentage: float = 0.0
+        self.handbrake_torque_rear_percentage: float = 0.0
 
 def parse_brake_data(filename: str) -> BrakeData:
     data = BrakeData()
@@ -21,6 +22,7 @@ def parse_brake_data(filename: str) -> BrakeData:
                     data.handbrake_torque_rear_percentage = float(row[1])
                 case _:
                     pass
+    csvfile.close()
     return data
 
 def write_brake_data():

@@ -1,16 +1,17 @@
 import csv
 
 class EngineData:
-    horsepower: float
-    altitude_sensitivity: float
-    inertia: float
-    has_rev_limiter: bool
-    rev_limiter: float
-    rev_limiter_frequency: float
-    idle_rpm: float
-    coast_rpm: float
-    braking_torque_Nm: float
-    coast_linearity: int
+    def __init__(self):
+        self.horsepower: float = 0.0
+        self.altitude_sensitivity: float = 0.0
+        self.inertia: float = 0.0
+        self.has_rev_limiter: bool = False
+        self.rev_limiter: float = 0.0
+        self.rev_limiter_frequency: float = 0.0
+        self.idle_rpm: float = 0.0
+        self.coast_rpm: float = 0.0
+        self.braking_torque_Nm: float = 0.0
+        self.coast_linearity: int = 0
 
 def parse_engine_data(filename: str) -> EngineData:
     data = EngineData()
@@ -38,6 +39,7 @@ def parse_engine_data(filename: str) -> EngineData:
                 case _:
                     pass
     data.coast_linearity = 0
+    csvfile.close()
     return data
 
 def write_engine_data():

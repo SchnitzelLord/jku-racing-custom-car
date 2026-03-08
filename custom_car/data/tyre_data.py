@@ -1,48 +1,49 @@
 import csv
 
 class TyreData:
-    name: str
-    width: float
-    radius_rim: float #add 1 inch = 2.54 cm
-    inertia: float # rim + tire + brake disc
-    damping_rate: float # N sec/m
-    spring_rate_Nm: float
-    speed_sensitivity: float
-    relaxation_length: float
-    rolling_resistance: float
-    rr_velocity: float # rolling resistance velocity squared
-    slip_angle: float
-    tire_flex: float
-    dcamber: float # ? D=D*(1.0 - (camberRAD*DCAMBER_0 + camberRAD^2 * DCAMBER_1)) , camberRAD=absolute value of camber in radians
-    friction_limit_angle: float
-    cold_pressure: float
-    pressure_increase_per_psi_Nm: float
-    flex_increase_Nm: float
-    rr_resistance_per_psi_Nm: float
-    loss_footprint_pressure_rise: float
-    ideal_pressure: float
-    fz0: float # average weight load of front/back tires
-    ls_expx: float
-    ls_expy: float
-    dx_ref: float
-    dy_ref: float
-    flex_gain: float
-    falloff_level: float
-    falloff_speed: float
-    surface_transfer: float
-    patch_transfer: float
-    core_transfer: float
-    internal_core_transfer: float
-    friction_temp_K: float
-    rolling_resistance_temp_K: float
-    gamma_curve_slip: float
-    grain_gain: float # slipangle * (1+gain%)
-    gamma_blistering_slip: float
-    blistering_gain: float
-    surface_rr_temp_K: float
+    def __init__(self):
+        self.name: str = ''
+        self.width: float = 0.0
+        self.radius_rim: float = 0.0 #add 1 inch = 2.54 cm
+        self.inertia: float = 0.0 # rim + tire + brake disc
+        self.damping_rate: float = 0.0 # N sec/m
+        self.spring_rate_Nm: float = 0.0
+        self.speed_sensitivity: float = 0.0
+        self.relaxation_length: float = 0.0
+        self.rolling_resistance: float = 0.0
+        self.rr_velocity: float = 0.0 # rolling resistance velocity squared
+        self.slip_angle: float = 0.0
+        self.tire_flex: float = 0.0
+        self.dcamber: float = 0.0 # ? D=D*(1.0 - (camberRAD*DCAMBER_0 + camberRAD^2 * DCAMBER_1)) , camberRAD=absolute value of camber in radians
+        self.friction_limit_angle: float = 0.0
+        self.cold_pressure: float = 0.0
+        self.pressure_increase_per_psi_Nm: float = 0.0
+        self.flex_increase_Nm: float = 0.0
+        self.rr_resistance_per_psi_Nm: float = 0.0
+        self.loss_footprint_pressure_rise: float = 0.0
+        self.ideal_pressure: float = 0.0
+        self.fz0: float = 0.0 # average weight load of front/back tires
+        self.ls_expx: float = 0.0
+        self.ls_expy: float = 0.0
+        self.dx_ref: float = 0.0
+        self.dy_ref: float = 0.0
+        self.flex_gain: float = 0.0
+        self.falloff_level: float = 0.0
+        self.falloff_speed: float = 0.0
+        self.surface_transfer: float = 0.0
+        self.patch_transfer: float = 0.0
+        self.core_transfer: float = 0.0
+        self.internal_core_transfer: float = 0.0
+        self.friction_temp_K: float = 0.0
+        self.rolling_resistance_temp_K: float = 0.0
+        self.gamma_curve_slip: float = 0.0
+        self.grain_gain: float = 0.0 # slipangle * (1+gain%)
+        self.gamma_blistering_slip: float = 0.0
+        self.blistering_gain: float = 0.0
+        self.surface_rr_temp_K: float = 0.0
 
 
-def parse_tyre_data(filename: str) -> TyreData:
+def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
     data = TyreData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -119,6 +120,7 @@ def parse_tyre_data(filename: str) -> TyreData:
                     data.surface_rr_temp_K = float(row[1])
                 case _:
                     pass
+    csvfile.close()
     return data
 
 def write_tyre_data():

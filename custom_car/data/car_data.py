@@ -1,30 +1,30 @@
-from aero_data import AeroData
-from battery_data import BatteryData
-from brakes_data import BrakeData
-from drivetrain_data import DrivetrainData
-from electronics_data import ElectronicsData
-from engine_data import EngineData
-from pitstop_data import Pitstop
-from suspension_data import SuspensionData
-from tyre_data import TyreData
-from tyre_data import parse_tyre_data
+from custom_car.data.aero_data import AeroData, write_aero_data
+from custom_car.data.battery_data import BatteryData, write_battery_data
+from custom_car.data.brakes_data import BrakeData, write_brake_data
+from custom_car.data.drivetrain_data import DrivetrainData, write_drivetrain_data
+from custom_car.data.electronics_data import ElectronicsData, write_electronics_data
+from custom_car.data.engine_data import EngineData, write_engine_data
+from custom_car.data.pitstop_data import Pitstop, write_pitstop_data
+from custom_car.data.suspension_data import SuspensionData, write_suspension_data
+from custom_car.data.tyre_data import TyreData ,write_tyre_data, parse_tyre_data
 import csv
 
 class CarData:
-    mass_kg: float
-    dimensions: list[float]
-    inertia: float
-    steer_lock_degrees: float
-    steer_ratio: float
-    aero_data: AeroData
-    battery_data: BatteryData
-    brake_data: BrakeData
-    drivetrain_data: DrivetrainData
-    electronics_data: ElectronicsData
-    engine_data: EngineData
-    pitstop_data: Pitstop
-    suspension_data: SuspensionData
-    tyres: list[TyreData]
+    def __init__(self):
+        self.mass_kg: float = 0.0
+        self.dimensions: list[float] = []
+        self.inertia: float = 0.0
+        self.steer_lock_degrees: float = 0.0
+        self.steer_ratio: float = 0.0
+        self.aero_data: AeroData = AeroData()
+        self.battery_data: BatteryData = BatteryData()
+        self.brake_data: BrakeData = BrakeData()
+        self.drivetrain_data: DrivetrainData = DrivetrainData()
+        self.electronics_data: ElectronicsData = ElectronicsData()
+        self.engine_data: EngineData = EngineData()
+        self.pitstop_data: Pitstop = Pitstop()
+        self.suspension_data: SuspensionData = SuspensionData()
+        self.tyres: list[TyreData] = []
 
     def parse_general_data(self, filename: str):
         with open(filename) as csvfile:
@@ -46,6 +46,7 @@ class CarData:
                         self.steer_ratio = float(row[1])
                     case _:
                         pass
+        csvfile.close()
         return self
 
     def parse_tyre_data(self, filename: str):
@@ -53,5 +54,17 @@ class CarData:
 
 
     def write_car_data(self):
-        pass
+        self.write_general_data()
+        write_aero_data(self.aero_data)
+        write_battery_data(self.battery_data)
+        write_brake_data(self.brake_data)
+        write_drivetrain_data(self.drivetrain_data)
+        write_electronics_data(self.electronics_data)
+        write_engine_data(self.engine_data)
+        write_pitstop_data(self.pitstop_data)
+        write_suspension_data(self.suspension_data)
+        for tyre in self.tyres:
+            write_tyre_data(tyre)
 
+    def write_general_data(self):
+        pass

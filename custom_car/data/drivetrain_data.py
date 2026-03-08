@@ -1,16 +1,17 @@
 import csv
 
 class DrivetrainData:
-    drive_type: str
-    front_diff_power: float
-    front_diff_coast: float
-    front_diff_preload: float
-    centre_diff_power: float
-    centre_diff_coast: float
-    centre_diff_preload: float
-    rear_diff_power: float
-    rear_diff_coast: float
-    rear_diff_preload: float
+    def __init__(self):
+        self.drive_type: str = ''
+        self.front_diff_power: float = 0.0
+        self.front_diff_coast: float = 0.0
+        self.front_diff_preload: float = 0.0
+        self.centre_diff_power: float = 0.0
+        self.centre_diff_coast: float = 0.0
+        self.centre_diff_preload: float = 0.0
+        self.rear_diff_power: float = 0.0
+        self.rear_diff_coast: float = 0.0
+        self.rear_diff_preload: float = 0.0
 
 
 def parse_drivetrain_data(filename: str) -> DrivetrainData:
@@ -51,6 +52,7 @@ def parse_drivetrain_data(filename: str) -> DrivetrainData:
                         data.rear_diff_preload = float(row[1])
                 case _:
                     pass
+    csvfile.close()
     return data
 
 def write_drivetrain_data(): # also needs to write in setup.ini

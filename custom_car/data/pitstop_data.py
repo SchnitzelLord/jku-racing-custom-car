@@ -1,8 +1,9 @@
 import csv
 
 class Pitstop:
-    tire_change_time_sec: float
-    battery_charge_per_sec: float
+    def __init__(self):
+        self.tire_change_time_sec: float = 0.0
+        self.battery_charge_per_sec: float = 0.0
 
 def parse_pitstop_data(filename: str) -> Pitstop:
     data = Pitstop()
@@ -17,6 +18,7 @@ def parse_pitstop_data(filename: str) -> Pitstop:
                     data.battery_charge_per_sec = float(row[1])
                 case _:
                     pass
+    csvfile.close()
     return data
 
 

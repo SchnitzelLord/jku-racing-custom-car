@@ -1,14 +1,15 @@
 import csv
-from part_suspension_data import PartSuspensionData
+from custom_car.data.part_suspension_data import PartSuspensionData
 
 class SuspensionData:
-    wheelbase_meter: float
-    front_weight_distribution_percentage: float
-    ARB_stiffness_front_Nm: float
-    ARB_stiffness_back_Nm: float
-    front_suspension: PartSuspensionData
-    back_suspension: PartSuspensionData
-    heaveFront: PartSuspensionData
+    def __init__(self):
+        self.wheelbase_meter: float = 0.0
+        self.front_weight_distribution_percentage: float = 0.0
+        self.ARB_stiffness_front_Nm: float = 0.0
+        self.ARB_stiffness_back_Nm: float = 0.0
+        self.front_suspension: PartSuspensionData = PartSuspensionData()
+        self.back_suspension: PartSuspensionData = PartSuspensionData()
+        self.heaveFront: PartSuspensionData = PartSuspensionData()
 
 def parse_suspension_data(filename: str) -> SuspensionData:
     data = SuspensionData()
@@ -83,6 +84,7 @@ def parse_suspension_data(filename: str) -> SuspensionData:
                     data.heaveFront.damper_wheel_rate_stiffness_fast_rebound = float(row[3])
                 case _:
                     pass
+    csvfile.close()
     return data
 
 

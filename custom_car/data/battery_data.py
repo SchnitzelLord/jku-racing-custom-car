@@ -2,9 +2,10 @@ import csv
 
 
 class BatteryData:
-    capacity: float
-    starting_charge: float
-    consumption: float
+    def __init__(self):
+        self.capacity: float = 0.0
+        self.starting_charge: float = 0.0
+        self.consumption: float = 0.0
 
 def parse_battery_data(filename: str) -> BatteryData:
     data = BatteryData()
@@ -20,6 +21,7 @@ def parse_battery_data(filename: str) -> BatteryData:
                     data.consumption = float(row[1])
                 case _:
                     pass
+    csvfile.close()
     return data
 
 def write_battery_data():

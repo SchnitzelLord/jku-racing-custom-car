@@ -1,15 +1,16 @@
 import csv
 
 class Wing:
-    name: str
-    length: float
-    width: float
-    positon: tuple
-    starting_angle_degrees: float
-    is_movable: bool
-    combinator_mode: str
-    max_angle: float
-    min_angle: float
+    def __init__(self):
+        self.name: str = ''
+        self.length: float = 0.0
+        self.width: float = 0.0
+        self.positon: list[float] = [] # need to read position
+        self.starting_angle_degrees: float = 0.0
+        self.is_movable: bool = False
+        self.combinator_mode: str = ''
+        self.max_angle: float = 0.0
+        self.min_angle: float = 0.0
 
 def parse_wing_data(filename: str, cur_column: int) -> Wing:
     data = Wing()
@@ -27,8 +28,6 @@ def parse_wing_data(filename: str, cur_column: int) -> Wing:
                 case 'movable':
                     if str(row[cur_column]) == 'True':
                         data.is_movable = True
-                    else:
-                        data.is_movable = False
                 case 'starting_angle':
                     data.starting_angle_degrees = float(row[cur_column])
                 case 'max_angle':
@@ -40,4 +39,5 @@ def parse_wing_data(filename: str, cur_column: int) -> Wing:
                 case _:
                     pass
     combinator_mode = 'ADD'
+    csvfile.close()
     return data
