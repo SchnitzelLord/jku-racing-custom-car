@@ -21,8 +21,7 @@ def parse_battery_data(filename: str) -> BatteryData:
                     data.consumption = float(row[1])
                 case _:
                     pass
-    csvfile.close()
     return data
 
-def write_battery_data():
+def write_battery_data(data: BatteryData):
     pass

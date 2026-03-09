@@ -39,8 +39,7 @@ def parse_engine_data(filename: str) -> EngineData:
                 case _:
                     pass
     data.coast_linearity = 0
-    csvfile.close()
     return data
 
-def write_engine_data():
+def write_engine_data(data: EngineData):
     pass

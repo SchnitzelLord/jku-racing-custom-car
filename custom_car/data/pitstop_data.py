@@ -18,9 +18,8 @@ def parse_pitstop_data(filename: str) -> Pitstop:
                     data.battery_charge_per_sec = float(row[1])
                 case _:
                     pass
-    csvfile.close()
     return data
 
 
-def write_pitstop_data():
+def write_pitstop_data(data: Pitstop):
     pass

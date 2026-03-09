@@ -14,9 +14,8 @@ def parse_aero_data(filename: str) -> AeroData:
         for i in range(num_columns):
             if i != 0:
                 data.wings.append(parse_wing_data(filename, i))
-    csvfile.close()
     return data
 
 
-def write_aero_data(): #also needs to write in setup.ini
+def write_aero_data(data: AeroData): #also needs to write in setup.ini
     pass

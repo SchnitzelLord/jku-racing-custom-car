@@ -52,8 +52,7 @@ def parse_drivetrain_data(filename: str) -> DrivetrainData:
                         data.rear_diff_preload = float(row[1])
                 case _:
                     pass
-    csvfile.close()
     return data
 
-def write_drivetrain_data(): # also needs to write in setup.ini
+def write_drivetrain_data(data: DrivetrainData): # also needs to write in setup.ini
     pass

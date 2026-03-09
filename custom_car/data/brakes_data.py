@@ -1,5 +1,5 @@
 import csv
-
+from custom_car.writer import Writer
 
 class BrakeData:
     def __init__(self):
@@ -22,8 +22,12 @@ def parse_brake_data(filename: str) -> BrakeData:
                     data.handbrake_torque_rear_percentage = float(row[1])
                 case _:
                     pass
-    csvfile.close()
     return data
 
-def write_brake_data():
-    pass
+def write_brake_data(data: BrakeData):
+    writer = Writer('brakes.ini')
+    writer.load()
+    writer.set_value('DATA', 'MAX_TORQUE', data.max_torque)
+    writer.set_value('DATA', 'FRONT_SHARE', data.brake_toque_front_percentage)
+    writer.set_value('DATA', 'HANDBRAKE_TORQUE', data.handbrake_torque_rear_percentage)
+    writer.save()

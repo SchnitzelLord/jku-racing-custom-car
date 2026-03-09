@@ -1,5 +1,22 @@
-from custom_car.data.car_data import CarData
 
+class Writer:
+    def __init__(self, path: str):
+        self.path = path
+        self.temp_lines: list[str] = []
 
-def write_data(data: CarData):
-    pass
+    def load(self):
+        with open(self.path, 'w') as file:
+            self.temp_lines = file.readlines()
+
+    def save(self):
+        with open(self.path, 'w') as file:
+            file.writelines(self.temp_lines)
+
+    def set_value(self, section: str, key: str, value):
+        cur_sec = None
+        for i, line in enumerate(self.temp_lines):
+            if line.startswith('[') and line.endswith(']'):
+                cur_sec = line[1:-1]
+            if cur_sec == section and line.startswith(key + '='):
+                self.temp_lines[i] = f"{key} = {value}\n"
+                return

@@ -39,5 +39,4 @@ def parse_wing_data(filename: str, cur_column: int) -> Wing:
                 case _:
                     pass
     combinator_mode = 'ADD'
-    csvfile.close()
     return data

@@ -120,8 +120,7 @@ def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
                     data.surface_rr_temp_K = float(row[1])
                 case _:
                     pass
-    csvfile.close()
     return data
 
-def write_tyre_data():
+def write_tyre_data(data: TyreData):
     pass

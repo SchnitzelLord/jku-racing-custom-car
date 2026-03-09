@@ -44,6 +44,7 @@ def parse_suspension_data(filename: str) -> SuspensionData:
                 case 'rim_offset':
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
+                # insert WB/strut data here
                 case 'toe_out':
                     data.front_suspension.toe_out_meter = float(row[1])
                     data.back_suspension.toe_out_meter = float(row[2])
@@ -84,12 +85,11 @@ def parse_suspension_data(filename: str) -> SuspensionData:
                     data.heaveFront.damper_wheel_rate_stiffness_fast_rebound = float(row[3])
                 case _:
                     pass
-    csvfile.close()
     return data
 
 
 
-def write_suspension_data():
+def write_suspension_data(data: SuspensionData):
     pass
 
 def get_suspension_type(in_type: str) -> str:

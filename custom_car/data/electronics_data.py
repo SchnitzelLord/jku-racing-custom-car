@@ -71,9 +71,8 @@ def parse_electronics_data(filename: str) -> ElectronicsData:
                         data.EDL_dead_zone = float(row[1])
                 case _:
                     pass
-    csvfile.close()
     return data
 
 
-def write_electronics_data():
+def write_electronics_data(data: ElectronicsData):
     pass
