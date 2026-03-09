@@ -89,7 +89,7 @@ def parse_suspension_data(filename: str) -> SuspensionData:
 
 
 
-def write_suspension_data(data: SuspensionData):
+def write_suspension_data(data: SuspensionData, output_path: str):
     pass
 
 def get_suspension_type(in_type: str) -> str:

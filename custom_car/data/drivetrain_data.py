@@ -1,4 +1,5 @@
 import csv
+from custom_car.writer import Writer
 
 class DrivetrainData:
     def __init__(self):
@@ -54,5 +55,10 @@ def parse_drivetrain_data(filename: str) -> DrivetrainData:
                     pass
     return data
 
-def write_drivetrain_data(data: DrivetrainData): # also needs to write in setup.ini
-    pass
+def write_drivetrain_data(data: DrivetrainData, output_path: str): # also needs to write in setup.ini
+    writer = Writer(output_path + '/drivetrain.ini')
+    writer.load()
+    writer.set_value('TRACTION', 'TYPE', data.drive_type)
+    if data.drive_type == 'AWD':
+        pass # add AWD section
+    writer.save()

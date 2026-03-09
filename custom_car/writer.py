@@ -20,3 +20,7 @@ class Writer:
             if cur_sec == section and line.startswith(key + '='):
                 self.temp_lines[i] = f"{key} = {value}\n"
                 return
+
+    def set_multiple_values(self, section: str, keys: list[str] , values: list):
+        for i in range(len(keys) - 1):
+            self.set_value(section, keys[i], values[i])

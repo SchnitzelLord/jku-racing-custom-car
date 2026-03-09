@@ -1,5 +1,5 @@
 import csv
-
+from custom_car.writer import Writer
 
 class BatteryData:
     def __init__(self):
@@ -18,10 +18,13 @@ def parse_battery_data(filename: str) -> BatteryData:
                     data.capacity = float(row[1])
                     data.starting_charge = data.capacity
                 case 'consumption':
-                    data.consumption = float(row[1])
+                    data.consumption = float(row[1]) # possibly calculate consumption based on values
                 case _:
                     pass
     return data
 
-def write_battery_data(data: BatteryData):
-    pass
+def write_battery_data(data: BatteryData, output_path: str):
+    writer = Writer(output_path + 'car.ini')
+    writer.load()
+    writer.set_value('FUEL', 'CONSUMPTION', data.consumption)
+    writer.save()

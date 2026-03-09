@@ -40,3 +40,6 @@ def parse_wing_data(filename: str, cur_column: int) -> Wing:
                     pass
     combinator_mode = 'ADD'
     return data
+
+def write_wing_data(data: Wing, output_path: str):
+    pass

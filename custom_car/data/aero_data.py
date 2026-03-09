@@ -17,5 +17,5 @@ def parse_aero_data(filename: str) -> AeroData:
     return data
 
 
-def write_aero_data(data: AeroData): #also needs to write in setup.ini
+def write_aero_data(data: AeroData, output_path: str): #also needs to write in setup.ini
     pass

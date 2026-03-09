@@ -122,5 +122,5 @@ def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
                     pass
     return data
 
-def write_tyre_data(data: TyreData):
+def write_tyre_data(data: TyreData, output_path: str):
     pass

@@ -24,10 +24,8 @@ def parse_brake_data(filename: str) -> BrakeData:
                     pass
     return data
 
-def write_brake_data(data: BrakeData):
-    writer = Writer('brakes.ini')
+def write_brake_data(data: BrakeData, output_path: str):
+    writer = Writer(output_path + 'brakes.ini')
     writer.load()
-    writer.set_value('DATA', 'MAX_TORQUE', data.max_torque)
-    writer.set_value('DATA', 'FRONT_SHARE', data.brake_toque_front_percentage)
-    writer.set_value('DATA', 'HANDBRAKE_TORQUE', data.handbrake_torque_rear_percentage)
+    writer.set_multiple_values('DATA', ['MAX_TORQUE', 'FRONT_SHARE', 'HANDBRAKE_TORQUE'], [data.max_torque, data.brake_toque_front_percentage, data.handbrake_torque_rear_percentage])
     writer.save()

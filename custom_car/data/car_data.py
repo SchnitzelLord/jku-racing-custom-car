@@ -7,15 +7,18 @@ from custom_car.data.engine_data import EngineData, write_engine_data
 from custom_car.data.pitstop_data import Pitstop, write_pitstop_data
 from custom_car.data.suspension_data import SuspensionData, write_suspension_data
 from custom_car.data.tyre_data import TyreData ,write_tyre_data, parse_tyre_data
+from custom_car.writer import Writer
 import csv
 
 class CarData:
     def __init__(self):
         self.mass_kg: float = 0.0
         self.dimensions: list[float] = []
-        self.inertia: float = 0.0
+        self.inertia: list[float] = []
         self.steer_lock_degrees: float = 0.0
         self.steer_ratio: float = 0.0
+        self.pickup_front_height: float = 0.0
+        self.pickup_rear_height: float = 0.0
         self.aero_data: AeroData = AeroData()
         self.battery_data: BatteryData = BatteryData()
         self.brake_data: BrakeData = BrakeData()
@@ -44,17 +47,22 @@ class CarData:
                         self.steer_lock_degrees = float(row[1])
                     case 'steer_ratio':
                         self.steer_ratio = float(row[1])
+                    case 'pickup_front_height':
+                        self.pickup_front_height = float(row[1])
+                    case 'pickup_rear_height':
+                        self.pickup_rear_height = float(row[1])
                     case _:
                         pass
-        csvfile.close()
+        # calculate inertia
         return self
 
     def parse_tyre_data(self, filename: str):
         self.tyres.append(parse_tyre_data(filename))
 
 
-    def write_car_data(self):
-        self.write_general_data()
+    def write_car_data(self, output_path: str):
+        data_path = output_path + '/data/'
+        self.write_general_data(data_path)
         write_aero_data(self.aero_data)
         write_battery_data(self.battery_data)
         write_brake_data(self.brake_data)
@@ -66,5 +74,10 @@ class CarData:
         for tyre in self.tyres:
             write_tyre_data(tyre)
 
-    def write_general_data(self):
-        pass
+    def write_general_data(self, output_path: str):
+        writer = Writer(output_path + 'car.ini')
+        writer.load()
+        writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, self.inertia])
+        writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'], [self.steer_lock_degrees, self.steer_ratio])
+        writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'], [self.pickup_front_height, self.pickup_rear_height])
+        writer.save()

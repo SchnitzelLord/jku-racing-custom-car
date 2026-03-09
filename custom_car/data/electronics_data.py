@@ -1,5 +1,5 @@
 import csv
-
+from custom_car.writer import Writer
 
 class ElectronicsData:
     def __init__(self):
@@ -12,11 +12,14 @@ class ElectronicsData:
         self.TC_active: bool = False
         self.TC_pulse_frequency_Hz: float = 0.0
         self.TC_min_speed_kmh: float = 0.0
-        self. has_EDL: bool = False
+        self.has_EDL: bool = False
         self.EDL_active: bool = False
-        self.EDL_max_brake_torque: float = 0.0
-        self.EDL_torque_coast: float = 0.0
-        self.EDL_dead_zone: float = 0.0
+        self.EDL_max_brake_torque_power: float = 0.0
+        self.EDL_max_brake_torque_coast: float = 0.0
+        self.EDL_brake_torque_power: float = 0.0
+        self.EDL_brake_torque_coast: float = 0.0
+        self.EDL_dead_zone_power: float = 0.0
+        self.EDL_dead_zone_coast: float = 0.0
 
 def parse_electronics_data(filename: str) -> ElectronicsData:
     data = ElectronicsData()
@@ -34,8 +37,6 @@ def parse_electronics_data(filename: str) -> ElectronicsData:
                 case 'ABS_active_at_start':
                     if data.has_ABS and str(row[1]) == 'yes':
                         data.ABS_active = True
-                    else:
-                        data.ABS_active = False
                 case 'ABS_pulse_frequency':
                     if data.has_ABS:
                         data.ABS_pulse_frequency_Hz = float(row[1])
@@ -60,19 +61,36 @@ def parse_electronics_data(filename: str) -> ElectronicsData:
                 case 'EDL_active_at_start':
                     if data.has_EDL and str(row[1]) == 'yes':
                         data.EDL_active = True
-                case 'EDL_max_brake_torque':
+                case 'EDL_max_brake_torque_power':
                     if data.has_EDL:
-                        data.EDL_max_brake_torque = float(row[1])
-                case 'EDL_torque_coast':
+                        data.EDL_max_brake_torque_power = float(row[1])
+                case 'EDL_max_brake_torque_coast':
                     if data.has_EDL:
-                        data.EDL_torque_coast = float(row[1])
-                case 'EDL_dead_zone':
+                        data.EDL_max_brake_torque_coast = float(row[1])
+                case 'EDL_brake_torque_power':
                     if data.has_EDL:
-                        data.EDL_dead_zone = float(row[1])
+                        data.EDL_brake_torque_power = float(row[1])
+                case 'EDL_brake_torque_coast':
+                    if data.has_EDL:
+                        data.EDL_brake_torque_coast = float(row[1])
+                case 'EDL_dead_zone_power':
+                    if data.has_EDL:
+                        data.EDL_dead_zone_power = float(row[1])
+                case 'EDL_dead_zone_coast':
+                    if data.has_EDL:
+                        data.EDL_dead_zone_coast = float(row[1])
                 case _:
                     pass
     return data
 
 
-def write_electronics_data(data: ElectronicsData):
-    pass
+def write_electronics_data(data: ElectronicsData, output_path: str):
+    writer = Writer(output_path + 'electronics.ini')
+    writer.load()
+    if data.has_ABS:
+        writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slips_ratio_limit, 1, data.ABS_active, data.ABS_pulse_frequency_Hz])
+    if data.has_TC:
+        writer.set_multiple_values('TRACTION_CONTROL', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ', 'MIN_SPEED_KMH'], [data.TC_slip_ratio_limit, 1, data.TC_active, data.TC_pulse_frequency_Hz, data.TC_min_speed_kmh])
+    if data.has_EDL:
+        writer.set_multiple_values('EDL', ['PRESENT', 'ACTIVE', 'MAX_SPIN_POWER', 'MAX_SPIN_COAST', 'BRAKE_TORQUE_POWER', 'BRAKE_TORQUE_COAST', 'DEAD_ZONE_POWER', 'DEAD_ZONE_COAST'], [1, data.EDL_active, data.EDL_max_brake_torque_power, data.EDL_max_brake_torque_coast, data.EDL_brake_torque_power, data.EDL_brake_torque_coast, data.EDL_dead_zone_power, data.EDL_dead_zone_coast])
+    writer.save()
