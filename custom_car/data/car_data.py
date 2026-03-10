@@ -72,7 +72,7 @@ class CarData:
         write_pitstop_data(self.pitstop_data)
         write_suspension_data(self.suspension_data)
         for tyre in self.tyres:
-            write_tyre_data(tyre)
+            write_tyre_data(tyre, output_path, self.tyres.index(tyre))
 
     def write_general_data(self, output_path: str):
         writer = Writer(output_path + 'car.ini')

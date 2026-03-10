@@ -24,3 +24,12 @@ class Writer:
     def set_multiple_values(self, section: str, keys: list[str] , values: list):
         for i in range(len(keys) - 1):
             self.set_value(section, keys[i], values[i])
+
+    def insert_after_section(self, section: str, input_str: str):
+        cur_sec = None
+        for i, line in enumerate(self.temp_lines):
+            if line.startswith('[') and line.endswith(']'):
+                cur_sec = line[1:-1]
+            if cur_sec == section and line == '\n':
+                self.temp_lines.insert(i + 1, input_str)
+                return

@@ -1,9 +1,11 @@
 import csv
+from custom_car.writer import Writer
 
 class TyreData:
     def __init__(self):
         self.name: str = ''
         self.width: float = 0.0
+        self.radius_tyre: float = 0.0
         self.radius_rim: float = 0.0 #add 1 inch = 2.54 cm
         self.inertia: float = 0.0 # rim + tire + brake disc
         self.damping_rate: float = 0.0 # N sec/m
@@ -14,7 +16,7 @@ class TyreData:
         self.rr_velocity: float = 0.0 # rolling resistance velocity squared
         self.slip_angle: float = 0.0
         self.tire_flex: float = 0.0
-        self.dcamber: float = 0.0 # ? D=D*(1.0 - (camberRAD*DCAMBER_0 + camberRAD^2 * DCAMBER_1)) , camberRAD=absolute value of camber in radians
+        self.dcamber: float = 0.0 # need second one
         self.friction_limit_angle: float = 0.0
         self.cold_pressure: float = 0.0
         self.pressure_increase_per_psi_Nm: float = 0.0
@@ -30,6 +32,7 @@ class TyreData:
         self.flex_gain: float = 0.0
         self.falloff_level: float = 0.0
         self.falloff_speed: float = 0.0
+        # thermal data
         self.surface_transfer: float = 0.0
         self.patch_transfer: float = 0.0
         self.core_transfer: float = 0.0
@@ -40,6 +43,7 @@ class TyreData:
         self.grain_gain: float = 0.0 # slipangle * (1+gain%)
         self.gamma_blistering_slip: float = 0.0
         self.blistering_gain: float = 0.0
+        self.cool_factor: float = 0.0
         self.surface_rr_temp_K: float = 0.0
 
 
@@ -54,8 +58,10 @@ def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
                     data.name = row[1]
                 case 'width':
                     data.width = float(row[1])
+                case 'radius_tyre':
+                    data.radius_tyre = float(row[1])
                 case 'radius_rim':
-                    data.radius_rim = float(row[1])
+                    data.radius_rim = float(row[1]) + 2.54
                 case 'inertia':
                     data.inertia = float(row[1])
                 case 'damping_rate':
@@ -116,11 +122,151 @@ def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
                     data.gamma_blistering_slip = float(row[1])
                 case 'blistering_gain':
                     data.blistering_gain = float(row[1])
+                case 'cool_factor':
+                    data.cool_factor = float(row[1])
                 case 'surface_rr_temp':
                     data.surface_rr_temp_K = float(row[1])
                 case _:
                     pass
     return data
 
-def write_tyre_data(data: TyreData, output_path: str):
-    pass
+def write_tyre_data(data: TyreData, output_path: str, cur_tyre_idx: int):
+    writer = Writer(output_path + 'tyres.ini')
+    writer.load()
+    strings = ['FRONT', 'REAR']
+    if cur_tyre_idx == 0:
+        for s in strings:
+            input_str = f"""
+            [{s}]
+            NAME={data.name}
+            SHORT_NAME={data.name[0]}
+            WIDTH={data.width}
+            RADIUS={data.radius_tyre}								
+            RIM_RADIUS={data.radius_rim}							
+            ANGULAR_INERTIA={data.inertia}							
+            DAMP={data.damping_rate}									
+            RATE={data.spring_rate_Nm}
+            DY0=1.7698
+            DY1=-0.040
+            DX0=1.6438
+            DX1=-0.040
+            WEAR_CURVE={data.name}_{s.lower()}.lut		
+            SPEED_SENSITIVITY={data.speed_sensitivity}
+            RELAXATION_LENGTH={data.relaxation_length}	
+            ROLLING_RESISTANCE_0={data.rolling_resistance}
+            ROLLING_RESISTANCE_1={data.rr_velocity}
+            ROLLING_RESISTANCE_SLIP={data.slip_angle}
+            FLEX={data.tire_flex}
+            CAMBER_GAIN=1								; Camber gain value as slipangle multiplayer. default 1
+            DCAMBER_0={data.dcamber}
+            DCAMBER_1=-13						
+            FRICTION_LIMIT_ANGLE={data.friction_limit_angle}
+            XMU=0.24
+            PRESSURE_STATIC={data.cold_pressure}
+            PRESSURE_SPRING_GAIN={data.pressure_increase_per_psi_Nm}
+            PRESSURE_FLEX_GAIN={data.flex_increase_Nm}
+            PRESSURE_RR_GAIN={data.rr_resistance_per_psi_Nm}
+            PRESSURE_D_GAIN={data.loss_footprint_pressure_rise}
+            PRESSURE_IDEAL={data.ideal_pressure}
+            FZ0={data.fz0}
+            LS_EXPY={data.ls_expy}
+            LS_EXPX={data.ls_expx}
+            DX_REF={data.dx_ref}		
+            DY_REF={data.dy_ref}
+            FLEX_GAIN={data.flex_gain}
+            FALLOFF_LEVEL={data.falloff_level}
+            FALLOFF_SPEED={data.falloff_speed}
+"""
+            if s == 'FRONT':
+                writer.insert_after_section('COMPOUND_DEFAULT', input_str)
+            else:
+                writer.insert_after_section('FRONT', input_str)
+            input_thermal = f"""
+            [THERMAL_{s}]
+            SURFACE_TRANSFER={data.surface_transfer}
+            PATCH_TRANSFER={data.patch_transfer}
+            CORE_TRANSFER={data.core_transfer}
+            INTERNAL_CORE_TRANSFER={data.internal_core_transfer}					
+            FRICTION_K={data.friction_temp_K}			
+            ROLLING_K={data.rolling_resistance_temp_K}
+            PERFORMANCE_CURVE=tcurve_{data.name}.lut				
+            GRAIN_GAMMA={data.gamma_curve_slip}				
+            GRAIN_GAIN={data.grain_gain}
+            BLISTER_GAMMA={data.gamma_blistering_slip}
+            BLISTER_GAIN={data.blistering_gain}
+            COOL_FACTOR={data.cool_factor}
+            SURFACE_ROLLING_K={data.surface_rr_temp_K}
+            """
+            if s == 'FRONT':
+                writer.insert_after_section('REAR', input_thermal)
+            else:
+                writer.insert_after_section(f'THERMAL_FRONT', input_thermal)
+    else:
+        for s in strings:
+            input_str = f"""
+            [{s}_{cur_tyre_idx}]
+            NAME={data.name}
+            SHORT_NAME={data.name[0]}
+            WIDTH={data.width}
+            RADIUS={data.radius_tyre}								
+            RIM_RADIUS={data.radius_rim}							
+            ANGULAR_INERTIA={data.inertia}							
+            DAMP={data.damping_rate}									
+            RATE={data.spring_rate_Nm}
+            DY0=1.7698
+            DY1=-0.040
+            DX0=1.6438
+            DX1=-0.040
+            WEAR_CURVE={data.name}_{s.lower()}.lut		
+            SPEED_SENSITIVITY={data.speed_sensitivity}
+            RELAXATION_LENGTH={data.relaxation_length}	
+            ROLLING_RESISTANCE_0={data.rolling_resistance}
+            ROLLING_RESISTANCE_1={data.rr_velocity}
+            ROLLING_RESISTANCE_SLIP={data.slip_angle}
+            FLEX={data.tire_flex}
+            CAMBER_GAIN=1								; Camber gain value as slipangle multiplayer. default 1
+            DCAMBER_0={data.dcamber}
+            DCAMBER_1=-13						
+            FRICTION_LIMIT_ANGLE={data.friction_limit_angle}
+            XMU=0.24
+            PRESSURE_STATIC={data.cold_pressure}
+            PRESSURE_SPRING_GAIN={data.pressure_increase_per_psi_Nm}
+            PRESSURE_FLEX_GAIN={data.flex_increase_Nm}
+            PRESSURE_RR_GAIN={data.rr_resistance_per_psi_Nm}
+            PRESSURE_D_GAIN={data.loss_footprint_pressure_rise}
+            PRESSURE_IDEAL={data.ideal_pressure}
+            FZ0={data.fz0}
+            LS_EXPY={data.ls_expy}
+            LS_EXPX={data.ls_expx}
+            DX_REF={data.dx_ref}		
+            DY_REF={data.dy_ref}
+            FLEX_GAIN={data.flex_gain}
+            FALLOFF_LEVEL={data.falloff_level}
+            FALLOFF_SPEED={data.falloff_speed}
+            """
+            if s == 'FRONT':
+                writer.insert_after_section('COMPOUND_DEFAULT', input_str)
+            else:
+                writer.insert_after_section('FRONT', input_str)
+            input_thermal = f"""
+            [THERMAL_{s}_{cur_tyre_idx}]
+            SURFACE_TRANSFER={data.surface_transfer}
+            PATCH_TRANSFER={data.patch_transfer}
+            CORE_TRANSFER={data.core_transfer}
+            INTERNAL_CORE_TRANSFER={data.internal_core_transfer}					
+            FRICTION_K={data.friction_temp_K}			
+            ROLLING_K={data.rolling_resistance_temp_K}
+            PERFORMANCE_CURVE=tcurve_{data.name}.lut				
+            GRAIN_GAMMA={data.gamma_curve_slip}				
+            GRAIN_GAIN={data.grain_gain}
+            BLISTER_GAMMA={data.gamma_blistering_slip}
+            BLISTER_GAIN={data.blistering_gain}
+            COOL_FACTOR={data.cool_factor}
+            SURFACE_ROLLING_K={data.surface_rr_temp_K}
+            """
+            if s == 'FRONT':
+                writer.insert_after_section('REAR', input_thermal)
+            else:
+                writer.insert_after_section(f'THERMAL_FRONT', input_thermal)
+
+    writer.save()

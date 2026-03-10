@@ -12,13 +12,13 @@ from shutil import copyfile
 
 class Parser:
 
-    def __init__(self, input: str = '../input', output: str = '../output/JKU_Car'):
+    def __init__(self, input_str: str = '../input', output_str: str = '../output/JKU_Car'):
         self.data: CarData = CarData()
-        self.input = input
-        self.output = output
+        self.input = input_str
+        self.output = output_str
 
     def parse_car_data(self) -> CarData:
-        data = CarData()
+        self.data = CarData()
         for file in os.scandir(self.input):
             match file.name:
                 case 'aero.csv':
