@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.writer import Writer
 
 class BatteryData:
@@ -7,7 +8,7 @@ class BatteryData:
         self.starting_charge: float = 0.0
         self.consumption: float = 0.0
 
-def parse_battery_data(filename: str) -> BatteryData:
+def parse_battery_data(filename: Path) -> BatteryData:
     data = BatteryData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -23,8 +24,8 @@ def parse_battery_data(filename: str) -> BatteryData:
                     pass
     return data
 
-def write_battery_data(data: BatteryData, output_path: str):
-    writer = Writer(output_path + 'car.ini')
+def write_battery_data(data: BatteryData, output_path: Path):
+    writer = Writer(output_path / 'car.ini')
     writer.load()
     writer.set_value('FUEL', 'CONSUMPTION', data.consumption)
     writer.save()

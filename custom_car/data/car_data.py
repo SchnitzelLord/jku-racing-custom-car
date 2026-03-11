@@ -9,6 +9,7 @@ from custom_car.data.suspension_data import SuspensionData, write_suspension_dat
 from custom_car.data.tyre_data import TyreData ,write_tyre_data, parse_tyre_data
 from custom_car.writer import Writer
 import csv
+from pathlib import Path
 
 class CarData:
     def __init__(self):
@@ -29,7 +30,7 @@ class CarData:
         self.suspension_data: SuspensionData = SuspensionData()
         self.tyres: list[TyreData] = []
 
-    def parse_general_data(self, filename: str):
+    def parse_general_data(self, filename: Path):
         with open(filename) as csvfile:
             reader = csv.reader(csvfile)
             next(reader)
@@ -56,26 +57,26 @@ class CarData:
         # calculate inertia
         return self
 
-    def parse_tyre_data(self, filename: str):
+    def parse_tyre_data(self, filename: Path):
         self.tyres.append(parse_tyre_data(filename))
 
 
-    def write_car_data(self, output_path: str):
-        data_path = output_path + '/data/'
+    def write_car_data(self, output_path: Path):
+        data_path = output_path / "data"
         self.write_general_data(data_path)
-        write_aero_data(self.aero_data)
-        write_battery_data(self.battery_data)
-        write_brake_data(self.brake_data)
-        write_drivetrain_data(self.drivetrain_data)
-        write_electronics_data(self.electronics_data)
-        write_engine_data(self.engine_data)
-        write_pitstop_data(self.pitstop_data)
-        write_suspension_data(self.suspension_data)
+        write_aero_data(self.aero_data, data_path)
+        write_battery_data(self.battery_data, data_path)
+        write_brake_data(self.brake_data, data_path)
+        write_drivetrain_data(self.drivetrain_data, data_path)
+        write_electronics_data(self.electronics_data, data_path)
+        write_engine_data(self.engine_data, data_path)
+        write_pitstop_data(self.pitstop_data, data_path)
+        write_suspension_data(self.suspension_data, data_path)
         for tyre in self.tyres:
-            write_tyre_data(tyre, output_path, self.tyres.index(tyre))
+            write_tyre_data(tyre, data_path, self.tyres.index(tyre))
 
-    def write_general_data(self, output_path: str):
-        writer = Writer(output_path + 'car.ini')
+    def write_general_data(self, output_path: Path):
+        writer = Writer(output_path / 'car.ini')
         writer.load()
         writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, self.inertia])
         writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'], [self.steer_lock_degrees, self.steer_ratio])

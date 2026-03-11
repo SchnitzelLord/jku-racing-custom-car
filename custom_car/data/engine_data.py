@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.writer import Writer
 
 class EngineData:
@@ -14,7 +15,7 @@ class EngineData:
         self.braking_torque_Nm: float = 0.0
         self.coast_linearity: int = 0
 
-def parse_engine_data(filename: str) -> EngineData:
+def parse_engine_data(filename: Path) -> EngineData:
     data = EngineData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -44,8 +45,8 @@ def parse_engine_data(filename: str) -> EngineData:
     data.coast_linearity = 0
     return data
 
-def write_engine_data(data: EngineData, output_path: str):
-    writer = Writer(output_path + 'engine.ini')
+def write_engine_data(data: EngineData, output_path: Path):
+    writer = Writer(output_path / 'engine.ini')
     writer.load()
     writer.set_multiple_values('ENGINE_DATA', ['ALTITUDE_SENSITIVITY', 'INERTIA', 'LIMITER', 'LIMITER_HZ', 'MINIMUM',], [data.altitude_sensitivity, data.inertia, data.rev_limiter, data.rev_limiter_frequency, data.idle_rpm])
     writer.set_multiple_values('COAST_REF', ['RPM', 'TORQUE', 'NON_LINEARITY'], [data.coast_rpm, data.braking_torque_Nm, data.coast_linearity])

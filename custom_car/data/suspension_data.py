@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.data.part_suspension_data import PartSuspensionData
 from custom_car.writer import Writer
 
@@ -12,7 +13,7 @@ class SuspensionData:
         self.back_suspension: PartSuspensionData = PartSuspensionData()
         self.heaveFront: PartSuspensionData = PartSuspensionData()
 
-def parse_suspension_data(filename: str) -> SuspensionData:
+def parse_suspension_data(filename: Path) -> SuspensionData:
     data = SuspensionData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -46,6 +47,36 @@ def parse_suspension_data(filename: str) -> SuspensionData:
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
                 # insert WB/strut data here
+                case 'WB_top_front':
+                    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_front = extract_coordinates(row[1])
+                    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_front = extract_coordinates(row[2])
+                case 'WB_top_rear':
+                    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_rear = extract_coordinates(row[1])
+                    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_rear = extract_coordinates(row[2])
+                case 'WB_tyre_top':
+                    if data.front_suspension.check_DWB(): data.front_suspension.WB_tyre_top = extract_coordinates(row[1])
+                    if data.back_suspension.check_DWB(): data.back_suspension.WB_tyre_top = extract_coordinates(row[2])
+                case 'WB_bottom_front':
+                    data.front_suspension.WB_bottom_front = extract_coordinates(row[1])
+                    data.back_suspension.WB_bottom_front = extract_coordinates(row[2])
+                case 'WB_bottom_rear':
+                    data.front_suspension.WB_bottom_rear = extract_coordinates(row[1])
+                    data.back_suspension.WB_bottom_rear = extract_coordinates(row[2])
+                case 'WB_tyre_bottom':
+                    data.front_suspension.WB_tyre_bottom = extract_coordinates(row[1])
+                    data.back_suspension.WB_tyre_bottom = extract_coordinates(row[2])
+                case 'WB_steer':
+                    data.front_suspension.WB_steer = extract_coordinates(row[1])
+                    data.back_suspension.WB_steer = extract_coordinates(row[2])
+                case 'WB_tyre_steer':
+                    data.front_suspension.WB_tyre_steer = extract_coordinates(row[1])
+                    data.back_suspension.WB_tyre_steer = extract_coordinates(row[2])
+                case 'STRUT_car':
+                    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_car = extract_coordinates(row[1])
+                    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_car = extract_coordinates(row[2])
+                case 'STRUT_tyre':
+                    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_tyre = extract_coordinates(row[1])
+                    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_tyre = extract_coordinates(row[2])
                 case 'toe_out':
                     data.front_suspension.toe_out_meter = float(row[1])
                     data.back_suspension.toe_out_meter = float(row[2])
@@ -98,8 +129,8 @@ def parse_suspension_data(filename: str) -> SuspensionData:
 
 
 
-def write_suspension_data(data: SuspensionData, output_path: str):
-    writer = Writer(output_path + 'suspension.ini')
+def write_suspension_data(data: SuspensionData, output_path: Path):
+    writer = Writer(output_path / 'suspensions.ini')
     writer.load()
     writer.set_multiple_values('BASIC', ['WHEELBASE', 'CG_LOCATION'], [data.wheelbase_meter, data.front_weight_distribution_percentage])
     writer.set_multiple_values('ARB', ['FRONT', 'REAR'], [data.ARB_stiffness_front_Nm, data.ARB_stiffness_back_Nm])
@@ -117,9 +148,35 @@ def get_suspension_type(in_type: str) -> str:
         case _:
             return 'DWB'
 
-def write_part_suspension_data(data: PartSuspensionData, output_path: str, position: str):
-    writer = Writer(output_path + 'suspension.ini')
+def extract_coordinates(input_str: str) -> list[float]:
+    coords = input_str.split(';')
+    return coords
+
+def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str):
+    writer = Writer(output_path / 'suspensions.ini')
     writer.load()
+    dwb_strut_string = None
+    if data.type == 'DWB':
+        dwb_strut_string = f"""
+        WBCAR_TOP_FRONT={data.WB_top_front}
+        WBCAR_TOP_REAR={data.WB_top_rear}
+        WBCAR_BOTTOM_FRONT=0{data.WB_bottom_front}
+        WBCAR_BOTTOM_REAR={data.WB_bottom_rear}
+        WBTYRE_TOP={data.WB_tyre_top}
+        WBTYRE_BOTTOM={data.WB_tyre_bottom}
+        WBCAR_STEER={data.WB_steer}
+        WBTYRE_STEER={data.WB_tyre_steer}
+        """
+    else:
+        dwb_strut_string = f"""
+        STRUT_CAR={data.STRUT_car}
+        STRUT_TYRE={data.STRUT_tyre}
+        WBCAR_BOTTOM_FRONT=0{data.WB_bottom_front}
+        WBCAR_BOTTOM_REAR={data.WB_bottom_rear}
+        WBTYRE_BOTTOM={data.WB_tyre_bottom}
+        WBCAR_STEER={data.WB_steer}
+        WBTYRE_STEER={data.WB_tyre_steer}
+        """
     input_str = f"""
     [{position}]
     TYPE={data.type}
@@ -128,14 +185,7 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: str, posit
     ROD_LENGTH={data.push_rod_length_meter}
     HUB_MASS={data.sprung_mass_kg}
     RIM_OFFSET={data.rim_offset_meter}
-    WBCAR_TOP_FRONT=0.500, 0.100, 0.110			; Top front car side wishbone attach point
-    WBCAR_TOP_REAR=0.500, 0.100, -0.110			; Top rear car side wishbone attach point
-    WBCAR_BOTTOM_FRONT=0.500, -0.100, 0.110		; Bottom front car side wishbone attach point
-    WBCAR_BOTTOM_REAR=0.500, -0.100, -0.110		; Bottom rear car side wishbone attach point
-    WBTYRE_TOP=0.120, 0.100, -0.0108			; Top tyre side wishbone attach point
-    WBTYRE_BOTTOM=0.090, -0.110, 0.0067			; Bottom tyre side wishbone attach point
-    WBCAR_STEER=0.5000, 0.100, 0.168			; Steering rod car side attach point
-    WBTYRE_STEER=0.120, 0.100, 0.0836			; Steering rod tyre side attach point
+    {dwb_strut_string}
     TOE_OUT={data.toe_out_meter}
     STATIC_CAMBER={data.static_camber_degrees}
     SPRING_RATE={data.spring_rate_Nm}

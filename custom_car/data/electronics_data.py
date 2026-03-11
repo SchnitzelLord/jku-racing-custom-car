@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.writer import Writer
 
 class ElectronicsData:
@@ -21,7 +22,7 @@ class ElectronicsData:
         self.EDL_dead_zone_power: float = 0.0
         self.EDL_dead_zone_coast: float = 0.0
 
-def parse_electronics_data(filename: str) -> ElectronicsData:
+def parse_electronics_data(filename: Path) -> ElectronicsData:
     data = ElectronicsData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -84,8 +85,8 @@ def parse_electronics_data(filename: str) -> ElectronicsData:
     return data
 
 
-def write_electronics_data(data: ElectronicsData, output_path: str):
-    writer = Writer(output_path + 'electronics.ini')
+def write_electronics_data(data: ElectronicsData, output_path: Path):
+    writer = Writer(output_path / 'electronics.ini')
     writer.load()
     if data.has_ABS:
         writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slips_ratio_limit, 1, data.ABS_active, data.ABS_pulse_frequency_Hz])

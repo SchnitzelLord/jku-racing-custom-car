@@ -1,12 +1,12 @@
 from custom_car.data.wing_data import parse_wing_data, write_aero_wing_data, Wing
-from custom_car.writer import Writer
 import csv
+from pathlib import Path
 
 class AeroData:
     def __init__(self):
         self.wings: list[Wing] = []
 
-def parse_aero_data(filename: str) -> AeroData:
+def parse_aero_data(filename: Path) -> AeroData:
     data = AeroData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile, delimiter=',')
@@ -18,7 +18,7 @@ def parse_aero_data(filename: str) -> AeroData:
     return data
 
 
-def write_aero_data(data: AeroData, output_path: str): #also needs to write in setup.ini
+def write_aero_data(data: AeroData, output_path: Path): #also needs to write in setup.ini
     cur_controller_idx = 0
     for i in range(len(data.wings)):
         cur_controller_idx = write_aero_wing_data(data.wings[i], output_path, i, cur_controller_idx)

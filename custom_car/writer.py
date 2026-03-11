@@ -1,11 +1,11 @@
 
 class Writer:
-    def __init__(self, path: str):
+    def __init__(self, path: Path):
         self.path = path
         self.temp_lines: list[str] = []
 
     def load(self):
-        with open(self.path, 'w') as file:
+        with open(self.path, 'r') as file:
             self.temp_lines = file.readlines()
 
     def save(self):

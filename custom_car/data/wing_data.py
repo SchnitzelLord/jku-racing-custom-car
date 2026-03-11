@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.writer import Writer
 
 class Wing:
@@ -13,7 +14,7 @@ class Wing:
         self.max_angle: float = 0.0
         self.min_angle: float = 0.0
 
-def parse_wing_data(filename: str, cur_column: int) -> Wing:
+def parse_wing_data(filename: Path, cur_column: int) -> Wing:
     data = Wing()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -42,8 +43,8 @@ def parse_wing_data(filename: str, cur_column: int) -> Wing:
     combinator_mode = 'ADD'
     return data
 
-def write_aero_wing_data(data: Wing, output_path: str, cur_wing_idx: int, cur_controller_idx: int) -> int:
-    writer = Writer(output_path + 'aero.ini')
+def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_controller_idx: int) -> int:
+    writer = Writer(output_path / 'aero.ini')
     writer.load()
     input_str = """
     [WING_{0}]

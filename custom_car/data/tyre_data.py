@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.writer import Writer
 
 class TyreData:
@@ -47,7 +48,7 @@ class TyreData:
         self.surface_rr_temp_K: float = 0.0
 
 
-def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
+def parse_tyre_data(filename: Path) -> TyreData: # doesn't read all data yet
     data = TyreData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -130,8 +131,8 @@ def parse_tyre_data(filename: str) -> TyreData: # doesn't read all data yet
                     pass
     return data
 
-def write_tyre_data(data: TyreData, output_path: str, cur_tyre_idx: int):
-    writer = Writer(output_path + 'tyres.ini')
+def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
+    writer = Writer(output_path / 'tyres.ini')
     writer.load()
     strings = ['FRONT', 'REAR']
     if cur_tyre_idx == 0:

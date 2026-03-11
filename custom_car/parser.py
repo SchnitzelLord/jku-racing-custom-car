@@ -9,10 +9,11 @@ from custom_car.data.engine_data import parse_engine_data
 from custom_car.data.pitstop_data import parse_pitstop_data
 from custom_car.data.suspension_data import parse_suspension_data
 from shutil import copyfile
+from pathlib import Path
 
 class Parser:
 
-    def __init__(self, input_str: str = '../input', output_str: str = '../output/JKU_Car'):
+    def __init__(self, input_str: Path = '../input', output_str: Path = '../../output/JKU_Car'):
         self.data: CarData = CarData()
         self.input = input_str
         self.output = output_str
@@ -20,29 +21,30 @@ class Parser:
     def parse_car_data(self) -> CarData:
         self.data = CarData()
         for file in os.scandir(self.input):
+
             match file.name:
                 case 'aero.csv':
-                    self.data.aero_data = parse_aero_data(self.input + '/aero.csv')
+                    self.data.aero_data = parse_aero_data(self.input / "aero.csv")
                 case 'battery.csv':
-                    self.data.battery_data = parse_battery_data(self.input + '/battery.csv')
+                    self.data.battery_data = parse_battery_data(self.input / "battery.csv")
                 case 'brakes.csv':
-                    self.data.brake_data = parse_brake_data(self.input + '/brakes.csv')
+                    self.data.brake_data = parse_brake_data(self.input / "brakes.csv")
                 case 'car.csv':
-                    self.data.parse_general_data(self.input + '/car.csv')
+                    self.data.parse_general_data(self.input / "car.csv")
                 case 'drivetrain.csv':
-                    self.data.drivetrain_data = parse_drivetrain_data(self.input + '/drivetrain.csv')
+                    self.data.drivetrain_data = parse_drivetrain_data(self.input / "drivetrain.csv")
                 case 'electronics.csv':
-                    self.data.electronics_data = parse_electronics_data(self.input + '/electronics.csv')
+                    self.data.electronics_data = parse_electronics_data(self.input / "electronics.csv")
                 case 'engine.csv':
-                    self.data.engine_data = parse_engine_data(self.input + '/engine.csv')
+                    self.data.engine_data = parse_engine_data(self.input / "engine.csv")
                 case 'pitstop.csv':
-                    self.data.pitstop_data = parse_pitstop_data(self.input + '/pitstop.csv')
-                case 'suspension.csv':
-                    self.data.suspension_data = parse_suspension_data(self.input + '/suspension.csv')
+                    self.data.pitstop_data = parse_pitstop_data(self.input / "pitstop.csv")
+                case 'suspensions.csv':
+                    self.data.suspension_data = parse_suspension_data(self.input / "suspensions.csv")
                 case name if "tire" in name:
-                    self.data.parse_tyre_data(self.input + '/' + file.name)
+                    self.data.parse_tyre_data(self.input / file.name)
                 case name if ".lut" in name:
-                    copyfile(self.input + file.name, self.output + '/' + file.name)
+                    copyfile(self.input / file.name, self.output / file.name)
                 case _:
                     pass
         return self.data

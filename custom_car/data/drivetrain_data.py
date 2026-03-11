@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 from custom_car.writer import Writer
 
 class DrivetrainData:
@@ -16,7 +17,7 @@ class DrivetrainData:
         self.rear_diff_preload: float = 0.0
 
 
-def parse_drivetrain_data(filename: str) -> DrivetrainData:
+def parse_drivetrain_data(filename: Path) -> DrivetrainData:
     data = DrivetrainData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -59,8 +60,8 @@ def parse_drivetrain_data(filename: str) -> DrivetrainData:
                     pass
     return data
 
-def write_drivetrain_data(data: DrivetrainData, output_path: str): # also needs to write in setup.ini
-    writer = Writer(output_path + '/drivetrain.ini')
+def write_drivetrain_data(data: DrivetrainData, output_path: Path): # also needs to write in setup.ini
+    writer = Writer(output_path / 'drivetrain.ini')
     writer.load()
     writer.set_value('TRACTION', 'TYPE', data.drive_type)
     if data.drive_type == 'AWD':
