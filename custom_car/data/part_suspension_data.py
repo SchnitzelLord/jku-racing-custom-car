@@ -2,7 +2,7 @@
 class PartSuspensionData:
     def __init__(self):
         self.type: str = ''
-        self.cog_wheel_distance_meter: float = 0.0
+        self.cg_wheel_distance_meter: float = 0.0
         self.track_width_meter: float = 0.0
         self.push_rod_length_meter: float = 0.0
         self.sprung_mass_kg: float = 0.0
@@ -28,6 +28,8 @@ class PartSuspensionData:
         self.spring_rate_Nm: float = 0.0 # wheel rate stiffness
         self.progressive_spring_rate_Nm: float = 0.0
         self.bump_stop_spring_rate_Nm: float = 0.0
+        self.bump_stop_up_distance: float = 0.0
+        self.bump_stop_down_distance: float = 0.0
         self.total_movement_range: float = 0.0
         self.damper_wheel_rate_stiffness_slow_compression: float = 0.0 # N sec/m
         self.damper_wheel_rate_stiffness_fast_compression: float = 0.0
