@@ -158,24 +158,24 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
     dwb_strut_string = None
     if data.type == 'DWB':
         dwb_strut_string = f"""
-        WBCAR_TOP_FRONT={', '.join(data.WB_top_front)}
-        WBCAR_TOP_REAR={', '.join(data.WB_top_rear)}
-        WBCAR_BOTTOM_FRONT=0{', '.join(data.WB_bottom_front)}
-        WBCAR_BOTTOM_REAR={', '.join(data.WB_bottom_rear)}
-        WBTYRE_TOP={', '.join(data.WB_tyre_top)}
-        WBTYRE_BOTTOM={', '.join(data.WB_tyre_bottom)}
-        WBCAR_STEER={', '.join(data.WB_steer)}
-        WBTYRE_STEER={', '.join(data.WB_tyre_steer)}
+        WBCAR_TOP_FRONT={','.join(data.WB_top_front)}
+        WBCAR_TOP_REAR={','.join(data.WB_top_rear)}
+        WBCAR_BOTTOM_FRONT=0{','.join(data.WB_bottom_front)}
+        WBCAR_BOTTOM_REAR={','.join(data.WB_bottom_rear)}
+        WBTYRE_TOP={','.join(data.WB_tyre_top)}
+        WBTYRE_BOTTOM={','.join(data.WB_tyre_bottom)}
+        WBCAR_STEER={','.join(data.WB_steer)}
+        WBTYRE_STEER={','.join(data.WB_tyre_steer)}
         """
     else:
         dwb_strut_string = f"""
-        STRUT_CAR={', '.join(data.STRUT_car)}
-        STRUT_TYRE={', '.join(data.STRUT_tyre)}
-        WBCAR_BOTTOM_FRONT={', '.join(data.WB_bottom_front)}
-        WBCAR_BOTTOM_REAR={', '.join(data.WB_bottom_rear)}
-        WBTYRE_BOTTOM={', '.join(data.WB_tyre_bottom)}
-        WBCAR_STEER={', '.join(data.WB_steer)}
-        WBTYRE_STEER={', '.join(data.WB_tyre_steer)}
+        STRUT_CAR={','.join(data.STRUT_car)}
+        STRUT_TYRE={','.join(data.STRUT_tyre)}
+        WBCAR_BOTTOM_FRONT={','.join(data.WB_bottom_front)}
+        WBCAR_BOTTOM_REAR={','.join(data.WB_bottom_rear)}
+        WBTYRE_BOTTOM={','.join(data.WB_tyre_bottom)}
+        WBCAR_STEER={','.join(data.WB_steer)}
+        WBTYRE_STEER={','.join(data.WB_tyre_steer)}
         """
     input_str = f"""
     [{position}]

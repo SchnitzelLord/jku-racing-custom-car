@@ -1,5 +1,5 @@
 Name,Value1,Value2,Value3
-Name,Front,Rear,Body
+name,Front,Rear,Body
 length,0.5,0.4,1
 span,1,1,0.5
 movable,False,False,True

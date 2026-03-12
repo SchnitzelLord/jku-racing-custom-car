@@ -29,7 +29,7 @@ class Writer:
     def insert_after_section(self, section: str, input_str: str):
         cur_sec = None
         for i, line in enumerate(self.temp_lines):
-            if line.startswith('[') and line.endswith(']'):
+            if line.startswith('[') and line.endswith('\n'):
                 cur_sec = line[1:-2]
             if cur_sec == section and line == '\n':
                 self.temp_lines.insert(i + 1, input_str)

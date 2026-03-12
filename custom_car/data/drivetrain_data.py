@@ -65,18 +65,18 @@ def write_drivetrain_data(data: DrivetrainData, output_path: Path): # also needs
     writer.load()
     writer.set_value('TRACTION', 'TYPE', data.drive_type)
     if data.drive_type == 'AWD':
-        input_str = """
-        [AWD]
-        FRONT_SHARE={0}
-        FRONT_DIFF_POWER={1}
-        FRONT_DIFF_COAST={2}
-        FRONT_DIFF_PRELOAD={3}
-        CENTRE_DIFF_POWER={4}
-        CENTRE_DIFF_COAST={5}
-        CENTRE_DIFF_PRELOAD={5}
-        REAR_DIFF_POWER={6}
-        REAR_DIFF_COAST={7}
-        REAR_DIFF_PRELOAD={8}
-        """.format(data.front_share, data.front_diff_power, data.front_diff_coast, data.front_diff_preload, data.centre_diff_power, data.centre_diff_coast, data.centre_diff_preload, data.rear_diff_power, data.rear_diff_coast, data.rear_diff_preload)
+        input_str = f"""
+[AWD]
+FRONT_SHARE={data.front_share}
+FRONT_DIFF_POWER={data.front_diff_power}
+FRONT_DIFF_COAST={data.front_diff_coast}
+FRONT_DIFF_PRELOAD={data.front_diff_preload}
+CENTRE_DIFF_POWER={data.centre_diff_power}
+CENTRE_DIFF_COAST={data.centre_diff_coast}
+CENTRE_DIFF_PRELOAD={data.centre_diff_preload}
+REAR_DIFF_POWER={data.rear_diff_power}
+REAR_DIFF_COAST={data.rear_diff_coast}
+REAR_DIFF_PRELOAD={data.rear_diff_preload}
+"""
         writer.insert_after_section('DIFFERENTIAL', input_str)
     writer.save()

@@ -87,5 +87,5 @@ class CarData:
     def write_collision_data(self, output_path: Path):
         writer = Writer(output_path / 'colliders.ini')
         writer.load()
-        writer.set_multiple_values('COLLIDER_0', ['CENTRE', 'SIZE'], [', '.join([1, 2, 3]), ', '.join(self.dimensions)]) # need distance from CG
+        writer.set_multiple_values('COLLIDER_0', ['CENTRE', 'SIZE'], [', '.join(['1', '2', '3']), ', '.join(map(str, self.dimensions))]) # need distance from CG
         writer.save()
