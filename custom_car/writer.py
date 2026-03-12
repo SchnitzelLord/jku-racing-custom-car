@@ -1,3 +1,4 @@
+from pathlib import Path
 
 class Writer:
     def __init__(self, path: Path):
@@ -15,21 +16,21 @@ class Writer:
     def set_value(self, section: str, key: str, value):
         cur_sec = None
         for i, line in enumerate(self.temp_lines):
-            if line.startswith('[') and line.endswith(']'):
-                cur_sec = line[1:-1]
+            if line.startswith('[') and line.endswith('\n'):
+                cur_sec = line[1:-2]
             if cur_sec == section and line.startswith(key + '='):
-                self.temp_lines[i] = f"{key} = {value}\n"
+                self.temp_lines[i] = f"{key}={value}\n"
                 return
 
     def set_multiple_values(self, section: str, keys: list[str] , values: list):
-        for i in range(len(keys) - 1):
+        for i in range(len(keys)):
             self.set_value(section, keys[i], values[i])
 
     def insert_after_section(self, section: str, input_str: str):
         cur_sec = None
         for i, line in enumerate(self.temp_lines):
             if line.startswith('[') and line.endswith(']'):
-                cur_sec = line[1:-1]
+                cur_sec = line[1:-2]
             if cur_sec == section and line == '\n':
                 self.temp_lines.insert(i + 1, input_str)
                 return

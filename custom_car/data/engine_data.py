@@ -38,7 +38,7 @@ def parse_engine_data(filename: Path) -> EngineData:
                     data.idle_rpm = float(row[1])
                 case 'coast_rpm':
                     data.coast_rpm = float(row[1])
-                case 'braking_torque':
+                case 'braking_torque_at_coast':
                     data.braking_torque_Nm = float(row[1])
                 case _:
                     pass

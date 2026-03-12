@@ -64,6 +64,7 @@ class CarData:
     def write_car_data(self, output_path: Path):
         data_path = output_path / "data"
         self.write_general_data(data_path)
+        self.write_collision_data(data_path)
         write_aero_data(self.aero_data, data_path)
         write_battery_data(self.battery_data, data_path)
         write_brake_data(self.brake_data, data_path)
@@ -81,4 +82,10 @@ class CarData:
         writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, self.inertia])
         writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'], [self.steer_lock_degrees, self.steer_ratio])
         writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'], [self.pickup_front_height, self.pickup_rear_height])
+        writer.save()
+
+    def write_collision_data(self, output_path: Path):
+        writer = Writer(output_path / 'colliders.ini')
+        writer.load()
+        writer.set_multiple_values('COLLIDER_0', ['CENTRE', 'SIZE'], [', '.join([1, 2, 3]), ', '.join(self.dimensions)]) # need distance from CG
         writer.save()

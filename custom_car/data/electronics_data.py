@@ -5,7 +5,7 @@ from custom_car.writer import Writer
 class ElectronicsData:
     def __init__(self):
         self.has_ABS: bool = False
-        self.ABS_slips_ratio_limit: float = 0.0
+        self.ABS_slip_ratio_limit: float = 0.0
         self.ABS_active: bool = False
         self.ABS_pulse_frequency_Hz: float = 0.0
         self.has_TC: bool = False
@@ -30,25 +30,25 @@ def parse_electronics_data(filename: Path) -> ElectronicsData:
         for row in reader:
             match row[0]:
                 case 'ABS':
-                    if str(row[1]) == 'yes':
+                    if str(row[1]) == 'True':
                         data.has_ABS = True
-                case 'ABS_slips_ratio_limit':
+                case 'ABS_slip_ratio_limit':
                     if data.has_ABS:
-                        data.ABS_slips_ratio_limit = float(row[1])
+                        data.ABS_slip_ratio_limit = float(row[1])
                 case 'ABS_active_at_start':
-                    if data.has_ABS and str(row[1]) == 'yes':
+                    if data.has_ABS and str(row[1]) == 'True':
                         data.ABS_active = True
                 case 'ABS_pulse_frequency':
                     if data.has_ABS:
                         data.ABS_pulse_frequency_Hz = float(row[1])
                 case 'TC':
-                    if str(row[1]) == 'yes':
+                    if str(row[1]) == 'True':
                         data.has_TC = True
                 case 'TC_slip_ratio_limit':
                     if data.has_TC:
                         data.TC_slip_ratio_limit = float(row[1])
                 case 'TC_active_at_start':
-                    if data.has_TC:
+                    if data.has_TC and str(row[1]) == 'True':
                         data.TC_active = True
                 case 'TC_pulse_frequency':
                     if data.has_TC:
@@ -57,10 +57,10 @@ def parse_electronics_data(filename: Path) -> ElectronicsData:
                     if data.has_TC:
                         data.TC_min_speed_kmh = float(row[1])
                 case 'EDL':
-                    if str(row[1]) == 'yes':
+                    if str(row[1]) == 'True':
                         data.has_EDL = True
                 case 'EDL_active_at_start':
-                    if data.has_EDL and str(row[1]) == 'yes':
+                    if data.has_EDL and str(row[1]) == 'True':
                         data.EDL_active = True
                 case 'EDL_max_brake_torque_power':
                     if data.has_EDL:
@@ -89,7 +89,7 @@ def write_electronics_data(data: ElectronicsData, output_path: Path):
     writer = Writer(output_path / 'electronics.ini')
     writer.load()
     if data.has_ABS:
-        writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slips_ratio_limit, 1, data.ABS_active, data.ABS_pulse_frequency_Hz])
+        writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slip_ratio_limit, 1, data.ABS_active, data.ABS_pulse_frequency_Hz])
     if data.has_TC:
         writer.set_multiple_values('TRACTION_CONTROL', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ', 'MIN_SPEED_KMH'], [data.TC_slip_ratio_limit, 1, data.TC_active, data.TC_pulse_frequency_Hz, data.TC_min_speed_kmh])
     if data.has_EDL:

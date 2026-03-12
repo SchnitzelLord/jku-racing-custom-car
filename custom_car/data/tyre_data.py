@@ -16,8 +16,8 @@ class TyreData:
         self.rolling_resistance: float = 0.0
         self.rr_velocity: float = 0.0 # rolling resistance velocity squared
         self.slip_angle: float = 0.0
-        self.tire_flex: float = 0.0
-        self.dcamber: float = 0.0 # need second one
+        self.dcamber_0: float = 0.0 # need second one
+        self.dcamber_1: float = 0.0
         self.friction_limit_angle: float = 0.0
         self.cold_pressure: float = 0.0
         self.pressure_increase_per_psi_Nm: float = 0.0
@@ -26,10 +26,10 @@ class TyreData:
         self.loss_footprint_pressure_rise: float = 0.0
         self.ideal_pressure: float = 0.0
         self.fz0: float = 0.0 # average weight load of front/back tires
-        self.ls_expx: float = 0.0
-        self.ls_expy: float = 0.0
-        self.dx_ref: float = 0.0
-        self.dy_ref: float = 0.0
+        self.ls_expx: float = 0.7
+        self.ls_expy: float = 0.8
+        self.dx_ref: float = 1.7
+        self.dy_ref: float = 1.7
         self.flex_gain: float = 0.0
         self.falloff_level: float = 0.0
         self.falloff_speed: float = 0.0
@@ -79,10 +79,10 @@ def parse_tyre_data(filename: Path) -> TyreData: # doesn't read all data yet
                     data.rr_velocity = float(row[1])
                 case 'slip_angle':
                     data.slip_angle = float(row[1])
-                case 'tire_flex':
-                    data.tire_flex = float(row[1])
-                case 'dcamber':
-                    data.dcamber = float(row[1])
+                case 'dcamber_0':
+                    data.dcamber_0 = float(row[1])
+                case 'dcamber_1':
+                    data.dcamber_1 = float(row[1])
                 case 'friction_limit_angle':
                     data.friction_limit_angle = float(row[1])
                 case 'cold_pressure':
@@ -140,7 +140,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             input_str = f"""
             [{s}]
             NAME={data.name}
-            SHORT_NAME={data.name[0]}
+            SHORT_NAME=ST
             WIDTH={data.width}
             RADIUS={data.radius_tyre}								
             RIM_RADIUS={data.radius_rim}							
@@ -157,10 +157,10 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             ROLLING_RESISTANCE_0={data.rolling_resistance}
             ROLLING_RESISTANCE_1={data.rr_velocity}
             ROLLING_RESISTANCE_SLIP={data.slip_angle}
-            FLEX={data.tire_flex}
+            FLEX=0
             CAMBER_GAIN=1								; Camber gain value as slipangle multiplayer. default 1
             DCAMBER_0={data.dcamber}
-            DCAMBER_1=-13						
+            DCAMBER_1={data.dcamber_1}						
             FRICTION_LIMIT_ANGLE={data.friction_limit_angle}
             XMU=0.24
             PRESSURE_STATIC={data.cold_pressure}
@@ -207,7 +207,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             input_str = f"""
             [{s}_{cur_tyre_idx}]
             NAME={data.name}
-            SHORT_NAME={data.name[0]}
+            SHORT_NAME=ST
             WIDTH={data.width}
             RADIUS={data.radius_tyre}								
             RIM_RADIUS={data.radius_rim}							
@@ -224,7 +224,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             ROLLING_RESISTANCE_0={data.rolling_resistance}
             ROLLING_RESISTANCE_1={data.rr_velocity}
             ROLLING_RESISTANCE_SLIP={data.slip_angle}
-            FLEX={data.tire_flex}
+            FLEX=0
             CAMBER_GAIN=1								; Camber gain value as slipangle multiplayer. default 1
             DCAMBER_0={data.dcamber}
             DCAMBER_1=-13						

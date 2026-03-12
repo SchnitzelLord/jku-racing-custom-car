@@ -25,7 +25,7 @@ def parse_wing_data(filename: Path, cur_column: int) -> Wing:
                     data.name = row[cur_column]
                 case 'length':
                     data.length = float(row[cur_column])
-                case 'width':
+                case 'span':
                     data.width = float(row[cur_column])
                 case 'movable':
                     if str(row[cur_column]) == 'True':

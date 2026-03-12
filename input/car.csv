@@ -1,0 +1,9 @@
+Name,Value
+mass,500
+length,2
+width,1
+height,1.5
+steer_lock,200
+steer_ratio,12
+pickup_front_height,-0.1
+pickup_rear_height,-0.1

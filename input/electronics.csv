@@ -1,0 +1,17 @@
+Name,Value
+ABS,False
+ABS_slip_ratio_limit,0
+ABS_active_at_start,0
+TC,False
+TC_slip_ratio_limit,0
+TC_active_at_start,0
+TC_pulse_frequency,0
+TC_min_speed,0
+EDL,False
+EDL_active_at_start,0
+EDL_max_brake_torque_power,0
+EDL_max_brake_torque_coast,0
+EDL_brake_torque_power,0
+EDL_brake_torque_coast,0
+EDL_dead_zone_power,0
+EDL_dead_zone_coast,0
