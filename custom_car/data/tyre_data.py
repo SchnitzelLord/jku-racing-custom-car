@@ -133,10 +133,10 @@ def parse_tyre_data(filename: Path) -> TyreData: # doesn't read all data yet
 
 def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
     writer = Writer(output_path / 'tyres.ini')
-    writer.load()
     strings = ['FRONT', 'REAR']
     if cur_tyre_idx == 0:
         for s in strings:
+            writer.load()
             input_str = f"""
 [{s}]
 NAME={data.name}
@@ -177,11 +177,14 @@ DY_REF={data.dy_ref}
 FLEX_GAIN={data.flex_gain}
 FALLOFF_LEVEL={data.falloff_level}
 FALLOFF_SPEED={data.falloff_speed}
+
 """
             if s == 'FRONT':
                 writer.insert_after_section('COMPOUND_DEFAULT', input_str)
             else:
-                writer.insert_after_section('FRONT', input_str)
+                writer.insert_after_section('THERMAL_FRONT', input_str)
+            writer.save()
+            writer.load()
             input_thermal = f"""
 [THERMAL_{s}]
 SURFACE_TRANSFER={data.surface_transfer}
@@ -197,13 +200,16 @@ BLISTER_GAMMA={data.gamma_blistering_slip}
 BLISTER_GAIN={data.blistering_gain}
 COOL_FACTOR={data.cool_factor}
 SURFACE_ROLLING_K={data.surface_rr_temp_K}
+
 """
             if s == 'FRONT':
-                writer.insert_after_section('REAR', input_thermal)
+                writer.insert_after_section('FRONT', input_thermal)
             else:
-                writer.insert_after_section(f'THERMAL_FRONT', input_thermal)
+                writer.insert_after_section(f'REAR', input_thermal)
+            writer.save()
     else:
         for s in strings:
+            writer.load()
             input_str = f"""
 [{s}_{cur_tyre_idx}]
 NAME={data.name}
@@ -244,11 +250,14 @@ DY_REF={data.dy_ref}
 FLEX_GAIN={data.flex_gain}
 FALLOFF_LEVEL={data.falloff_level}
 FALLOFF_SPEED={data.falloff_speed}
+
 """
             if s == 'FRONT':
-                writer.insert_after_section('COMPOUND_DEFAULT', input_str)
+                writer.insert_after_section(f'THERMAL_REAR_{cur_tyre_idx}', input_str)
             else:
-                writer.insert_after_section('FRONT', input_str)
+                writer.insert_after_section(f'THERMAL_FRONT_{cur_tyre_idx}', input_str)
+            writer.save()
+            writer.load()
             input_thermal = f"""
 [THERMAL_{s}_{cur_tyre_idx}]
 SURFACE_TRANSFER={data.surface_transfer}
@@ -264,10 +273,10 @@ BLISTER_GAMMA={data.gamma_blistering_slip}
 BLISTER_GAIN={data.blistering_gain}
 COOL_FACTOR={data.cool_factor}
 SURFACE_ROLLING_K={data.surface_rr_temp_K}
+
 """
             if s == 'FRONT':
-                writer.insert_after_section('REAR', input_thermal)
+                writer.insert_after_section(f'FRONT_{cur_tyre_idx}', input_thermal)
             else:
-                writer.insert_after_section(f'THERMAL_FRONT', input_thermal)
-
-    writer.save()
+                writer.insert_after_section(f'REAR_{cur_tyre_idx}', input_thermal)
+            writer.save()

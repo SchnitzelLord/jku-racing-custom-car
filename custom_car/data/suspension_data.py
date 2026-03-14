@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
 from custom_car.data.part_suspension_data import PartSuspensionData
+from custom_car.occ.occ_data import OccData
 from custom_car.writer import Writer
 
 class SuspensionData:
@@ -47,36 +48,36 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
                 # insert WB/strut data here
-                case 'WB_top_front':
-                    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_front = extract_coordinates(row[1])
-                    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_front = extract_coordinates(row[2])
-                case 'WB_top_rear':
-                    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_rear = extract_coordinates(row[1])
-                    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_rear = extract_coordinates(row[2])
-                case 'WB_tyre_top':
-                    if data.front_suspension.check_DWB(): data.front_suspension.WB_tyre_top = extract_coordinates(row[1])
-                    if data.back_suspension.check_DWB(): data.back_suspension.WB_tyre_top = extract_coordinates(row[2])
-                case 'WB_bottom_front':
-                    data.front_suspension.WB_bottom_front = extract_coordinates(row[1])
-                    data.back_suspension.WB_bottom_front = extract_coordinates(row[2])
-                case 'WB_bottom_rear':
-                    data.front_suspension.WB_bottom_rear = extract_coordinates(row[1])
-                    data.back_suspension.WB_bottom_rear = extract_coordinates(row[2])
-                case 'WB_tyre_bottom':
-                    data.front_suspension.WB_tyre_bottom = extract_coordinates(row[1])
-                    data.back_suspension.WB_tyre_bottom = extract_coordinates(row[2])
-                case 'WB_car_steer':
-                    data.front_suspension.WB_steer = extract_coordinates(row[1])
-                    data.back_suspension.WB_steer = extract_coordinates(row[2])
-                case 'WB_tyre_steer':
-                    data.front_suspension.WB_tyre_steer = extract_coordinates(row[1])
-                    data.back_suspension.WB_tyre_steer = extract_coordinates(row[2])
-                case 'STRUT_car':
-                    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_car = extract_coordinates(row[1])
-                    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_car = extract_coordinates(row[2])
-                case 'STRUT_tyre':
-                    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_tyre = extract_coordinates(row[1])
-                    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_tyre = extract_coordinates(row[2])
+                #case 'WB_top_front':
+                #    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_front = extract_coordinates(row[1])
+                #    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_front = extract_coordinates(row[2])
+                #case 'WB_top_rear':
+                #    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_rear = extract_coordinates(row[1])
+                #    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_rear = extract_coordinates(row[2])
+                #case 'WB_tyre_top':
+                #    if data.front_suspension.check_DWB(): data.front_suspension.WB_tyre_top = extract_coordinates(row[1])
+                #    if data.back_suspension.check_DWB(): data.back_suspension.WB_tyre_top = extract_coordinates(row[2])
+                #case 'WB_bottom_front':
+                #    data.front_suspension.WB_bottom_front = extract_coordinates(row[1])
+                #    data.back_suspension.WB_bottom_front = extract_coordinates(row[2])
+                #case 'WB_bottom_rear':
+                #    data.front_suspension.WB_bottom_rear = extract_coordinates(row[1])
+                #    data.back_suspension.WB_bottom_rear = extract_coordinates(row[2])
+                #case 'WB_tyre_bottom':
+                #    data.front_suspension.WB_tyre_bottom = extract_coordinates(row[1])
+                #    data.back_suspension.WB_tyre_bottom = extract_coordinates(row[2])
+                #case 'WB_car_steer':
+                #    data.front_suspension.WB_steer = extract_coordinates(row[1])
+                #    data.back_suspension.WB_steer = extract_coordinates(row[2])
+                #case 'WB_tyre_steer':
+                #    data.front_suspension.WB_tyre_steer = extract_coordinates(row[1])
+                #    data.back_suspension.WB_tyre_steer = extract_coordinates(row[2])
+                #case 'STRUT_car':
+                #    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_car = extract_coordinates(row[1])
+                #    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_car = extract_coordinates(row[2])
+                #case 'STRUT_tyre':
+                #    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_tyre = extract_coordinates(row[1])
+                #    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_tyre = extract_coordinates(row[2])
                 case 'toe_out':
                     data.front_suspension.toe_out_meter = float(row[1])
                     data.back_suspension.toe_out_meter = float(row[2])
@@ -129,15 +130,15 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
 
 
 
-def write_suspension_data(data: SuspensionData, output_path: Path):
+def write_suspension_data(data: SuspensionData, output_path: Path, front_data: OccData, back_data: OccData):
     writer = Writer(output_path / 'suspensions.ini')
     writer.load()
     writer.set_multiple_values('BASIC', ['WHEELBASE', 'CG_LOCATION'], [data.wheelbase_meter, data.front_weight_distribution_percentage])
     writer.set_multiple_values('ARB', ['FRONT', 'REAR'], [data.ARB_stiffness_front_Nm, data.ARB_stiffness_back_Nm])
     writer.save()
-    write_part_suspension_data(data.front_suspension, output_path, 'FRONT')
-    write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT')
-    write_part_suspension_data(data.back_suspension, output_path, 'REAR')
+    write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data)
+    write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccData())
+    write_part_suspension_data(data.back_suspension, output_path, 'REAR', back_data)
 
 def get_suspension_type(in_type: str) -> str:
     match in_type:
@@ -148,65 +149,82 @@ def get_suspension_type(in_type: str) -> str:
         case _:
             return 'DWB'
 
-def extract_coordinates(input_str: str) -> list[float]:
+def extract_coordinates(input_str: str) -> list[str]:
     coords = input_str.split(';')
     return coords
 
-def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str):
+def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccData):
     writer = Writer(output_path / 'suspensions.ini')
     writer.load()
-    dwb_strut_string = None
     if data.type == 'DWB':
         dwb_strut_string = f"""
-        WBCAR_TOP_FRONT={','.join(data.WB_top_front)}
-        WBCAR_TOP_REAR={','.join(data.WB_top_rear)}
-        WBCAR_BOTTOM_FRONT=0{','.join(data.WB_bottom_front)}
-        WBCAR_BOTTOM_REAR={','.join(data.WB_bottom_rear)}
-        WBTYRE_TOP={','.join(data.WB_tyre_top)}
-        WBTYRE_BOTTOM={','.join(data.WB_tyre_bottom)}
-        WBCAR_STEER={','.join(data.WB_steer)}
-        WBTYRE_STEER={','.join(data.WB_tyre_steer)}
-        """
+WBCAR_TOP_FRONT={','.join(map(str, sus_data.WB_top_front))}
+WBCAR_TOP_REAR={','.join(map(str, sus_data.WB_top_rear))}
+WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
+WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
+WBTYRE_TOP={','.join(map(str, sus_data.WB_tyre_top))}
+WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
+WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
+WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
+"""
     else:
         dwb_strut_string = f"""
-        STRUT_CAR={','.join(data.STRUT_car)}
-        STRUT_TYRE={','.join(data.STRUT_tyre)}
-        WBCAR_BOTTOM_FRONT={','.join(data.WB_bottom_front)}
-        WBCAR_BOTTOM_REAR={','.join(data.WB_bottom_rear)}
-        WBTYRE_BOTTOM={','.join(data.WB_tyre_bottom)}
-        WBCAR_STEER={','.join(data.WB_steer)}
-        WBTYRE_STEER={','.join(data.WB_tyre_steer)}
-        """
+STRUT_CAR={','.join(map(str, sus_data.STRUT_car))}
+STRUT_TYRE={','.join(map(str, sus_data.STRUT_tyre))}
+WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
+WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
+WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
+WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
+WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
+"""
     input_str = f"""
-    [{position}]
-    TYPE={data.type}
-    BASEY={data.cg_wheel_distance_meter}
-    TRACK={data.track_width_meter}
-    ROD_LENGTH={data.push_rod_length_meter}
-    HUB_MASS={data.sprung_mass_kg}
-    RIM_OFFSET={data.rim_offset_meter}
-    {dwb_strut_string}
-    TOE_OUT={data.toe_out_meter}
-    STATIC_CAMBER={data.static_camber_degrees}
-    SPRING_RATE={data.spring_rate_Nm}
-    PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
-    BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
-    BUMPSTOP_UP={data.bump_stop_up_distance}
-    BUMPSTOP_DN={data.bump_stop_down_distance}
-    PACKER_RANGE={data.total_movement_range}
-    DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
-    DAMP_FAST_{data.damper_wheel_rate_stiffness_fast_compression}
-    DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
-    DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
-    DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
-    DAMP_FAST_REBOUNDTHRESHOLD=0
-    """
+[{position}]
+TYPE={data.type}
+BASEY={data.cg_wheel_distance_meter}
+TRACK={data.track_width_meter}
+ROD_LENGTH={data.push_rod_length_meter}
+HUB_MASS={data.sprung_mass_kg}
+RIM_OFFSET={data.rim_offset_meter}
+{dwb_strut_string}
+TOE_OUT={data.toe_out_meter}
+STATIC_CAMBER={data.static_camber_degrees}
+SPRING_RATE={data.spring_rate_Nm}
+PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
+BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
+BUMPSTOP_UP={data.bump_stop_up_distance}
+BUMPSTOP_DN={data.bump_stop_down_distance}
+PACKER_RANGE={data.total_movement_range}
+DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
+DAMP_FAST_{data.damper_wheel_rate_stiffness_fast_compression}
+DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
+DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
+DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
+DAMP_FAST_REBOUNDTHRESHOLD=0
+
+"""
+    heave_str = f"""
+[{position}]
+SPRING_RATE={data.spring_rate_Nm}
+PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
+BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
+BUMPSTOP_UP={data.bump_stop_up_distance}
+BUMPSTOP_DN={data.bump_stop_down_distance}
+PACKER_RANGE={data.total_movement_range}
+DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
+DAMP_FAST_{data.damper_wheel_rate_stiffness_fast_compression}
+DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
+DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
+DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
+DAMP_FAST_REBOUNDTHRESHOLD=0
+
+"""
+
     if position == 'FRONT':
         writer.insert_after_section('ARB', input_str)
     elif position == 'HEAVE_FRONT':
         writer.insert_after_section('FRONT', input_str)
     elif position == 'REAR':
-        writer.insert_after_section('HEAVE_FRONT', input_str)
+        writer.insert_after_section('HEAVE_FRONT', heave_str)
     else:
         print('error')
     writer.save()

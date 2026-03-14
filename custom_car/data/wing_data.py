@@ -68,6 +68,7 @@ ZONE_LEFT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
 ZONE_RIGHT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
 ZONE_RIGHT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
 YAW_CL_GAIN=-0.0
+
 """
     if cur_wing_idx == 0:
         writer.insert_after_section('HEADER', input_str)
@@ -83,6 +84,7 @@ LUT=wing_{data.name}_controller_brake.lut
 FILTER=0.90								    
 UP_LIMIT={data.max_angle}								
 DOWN_LIMIT={data.min_angle}
+
 """
         cur_controller_idx += 1
         input_speed = f"""
@@ -94,6 +96,7 @@ LUT=wing_{data.name}_controller_brake.lut
 FILTER=0.90								    
 UP_LIMIT={data.max_angle}								
 DOWN_LIMIT={data.min_angle}
+
 """
         writer.insert_after_section(f'WING_{cur_wing_idx}', input_brake)
         writer.insert_after_section(f'DYNAMIC_CONTROLLER_{cur_controller_idx - 1}', input_speed)

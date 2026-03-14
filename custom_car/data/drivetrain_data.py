@@ -77,6 +77,7 @@ CENTRE_DIFF_PRELOAD={data.centre_diff_preload}
 REAR_DIFF_POWER={data.rear_diff_power}
 REAR_DIFF_COAST={data.rear_diff_coast}
 REAR_DIFF_PRELOAD={data.rear_diff_preload}
+
 """
         writer.insert_after_section('DIFFERENTIAL', input_str)
     writer.save()
