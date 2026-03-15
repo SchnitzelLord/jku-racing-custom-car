@@ -1,16 +1,13 @@
 import os.path
 import random
-
 from OCC.Core.BRep import BRep_Tool
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
-from OCC.Extend.TopologyUtils import TopologyExplorer
-
+from OCC.Core.TopAbs import TopAbs_FACE
 from custom_car.occ.step_reader import read_step_files
 from custom_car.parser import Parser
 from custom_car.template_copier import Template
 from custom_car.file_management import INPUT_DIR, OUTPUT_DIR
 from OCC.Display.SimpleGui import init_display
-
 from custom_car.occ.occ_data import OccData
 
 class Viewer:
@@ -32,7 +29,7 @@ class Viewer:
         self.add_function_to_menu("Select STRUT Suspension Points", self.select_rear_STRUT)
         self.add_function_to_menu("Select STRUT Suspension Points", self.save_selection)
         self.add_function_to_menu("Export", self.process_data)
-        self.display.SetSelectionModeVertex()
+        self.display.GetContext().Activate(TopAbs_FACE)
         self.display.register_select_callback(self.on_select)
         self.start_display()
 
@@ -57,14 +54,15 @@ class Viewer:
         self.front_sus_data.isDWB = True
         self.isActive = True
         self.isFront = True
-        message = "Select Points of front left in this order: Hub Center, Top Front, Top Rear, Bottom Front, Bottom Rear, Tyre Top, Tyre Bottom, Car Steer, Tyre Steer"
+        message = "Select Points of front left in this order: Hub Center, Top Front, Top Rear, Bottom Front, \nBottom Rear, Tyre Top, Tyre Bottom, Car Steer, Tyre Steer"
+
 
     def select_rear_DWB(self):
         self.rear_sus_data.isDWB = True
         self.isActive = True
         self.isFront = False
-        message = "Select Points of rear left in this order: Hub Center, Top Front, Top Rear, Bottom Front, Bottom Rear, Tyre Top, Tyre Bottom, Car Steer, Tyre Steer"
-
+        message = "Select Points of rear left in this order: Hub Center, Top Front, Top Rear, Bottom Front, \nBottom Rear, Tyre Top, Tyre Bottom, Car Steer, Tyre Steer"
+        print(message)
 
     def select_front_STRUT(self):
         self.isActive = True

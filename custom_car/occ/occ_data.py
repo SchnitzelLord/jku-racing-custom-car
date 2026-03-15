@@ -19,23 +19,27 @@ class OccData:
         self.point_list.append([x, y, z])
 
     def set_values(self):
+        for entry in self.point_list:
+            entry[0] -= self.point_list[0][0]
+            entry[1] -= self.point_list[0][1]
+            entry[2] -= self.point_list[0][2]
         if self.isDWB:
-            self.WB_top_front = self.point_list[0]
-            self.WB_top_rear = self.point_list[1]
-            self.WB_bottom_front = self.point_list[2]
-            self.WB_bottom_rear = self.point_list[3]
-            self.WB_tyre_top = self.point_list[4]
+            self.WB_top_front = self.point_list[1]
+            self.WB_top_rear = self.point_list[2]
+            self.WB_bottom_front = self.point_list[3]
+            self.WB_bottom_rear = self.point_list[4]
+            self.WB_tyre_top = self.point_list[5]
+            self.WB_tyre_bottom = self.point_list[6]
+            self.WB_steer = self.point_list[7]
+            self.WB_tyre_steer = self.point_list[8]
+        else:
+            self.STRUT_car = self.point_list[1]
+            self.STRUT_tyre = self.point_list[2]
+            self.WB_bottom_front = self.point_list[3]
+            self.WB_bottom_rear = self.point_list[4]
             self.WB_tyre_bottom = self.point_list[5]
             self.WB_steer = self.point_list[6]
             self.WB_tyre_steer = self.point_list[7]
-        else:
-            self.STRUT_car = self.point_list[0]
-            self.STRUT_tyre = self.point_list[1]
-            self.WB_bottom_front = self.point_list[2]
-            self.WB_bottom_rear = self.point_list[3]
-            self.WB_tyre_bottom = self.point_list[4]
-            self.WB_steer = self.point_list[5]
-            self.WB_tyre_steer = self.point_list[6]
 
 
 
