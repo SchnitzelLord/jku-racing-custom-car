@@ -18,11 +18,14 @@ class OccData:
     def add_point(self, x: float, y: float, z: float):
         self.point_list.append([x, y, z])
 
-    def set_values(self):
+    def set_values(self): # TODO: change points order
+        x_zero = self.point_list[0][0]
+        y_zero = self.point_list[0][1]
+        z_zero = self.point_list[0][2]
         for entry in self.point_list:
-            entry[0] -= self.point_list[0][0]
-            entry[1] -= self.point_list[0][1]
-            entry[2] -= self.point_list[0][2]
+            entry[0] -= x_zero
+            entry[1] -= y_zero
+            entry[2] -= z_zero
         if self.isDWB:
             self.WB_top_front = self.point_list[1]
             self.WB_top_rear = self.point_list[2]

@@ -48,7 +48,7 @@ class TyreData:
         self.surface_rr_temp_K: float = 0.0
 
 
-def parse_tyre_data(filename: Path) -> TyreData: # doesn't read all data yet
+def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read all data yet
     data = TyreData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -56,77 +56,77 @@ def parse_tyre_data(filename: Path) -> TyreData: # doesn't read all data yet
         for row in reader:
             match row[0]:
                 case 'name':
-                    data.name = row[1]
+                    data.name = row[cur_column]
                 case 'width':
-                    data.width = float(row[1])
+                    data.width = float(row[cur_column])
                 case 'radius_tyre':
-                    data.radius_tyre = float(row[1])
+                    data.radius_tyre = float(row[cur_column])
                 case 'radius_rim':
-                    data.radius_rim = float(row[1]) + 2.54
+                    data.radius_rim = float(row[cur_column]) + 2.54
                 case 'inertia':
-                    data.inertia = float(row[1])
+                    data.inertia = float(row[cur_column])
                 case 'damping_rate':
-                    data.damping_rate = float(row[1])
+                    data.damping_rate = float(row[cur_column])
                 case 'spring_rate':
-                    data.spring_rate_Nm = float(row[1])
+                    data.spring_rate_Nm = float(row[cur_column])
                 case 'speed_sensitivity':
-                    data.speed_sensitivity = float(row[1])
+                    data.speed_sensitivity = float(row[cur_column])
                 case 'relaxation_length':
-                    data.relaxation_length = float(row[1])
+                    data.relaxation_length = float(row[cur_column])
                 case 'rolling_resistance':
-                    data.rolling_resistance = float(row[1])
+                    data.rolling_resistance = float(row[cur_column])
                 case 'rr_velocity':
-                    data.rr_velocity = float(row[1])
+                    data.rr_velocity = float(row[cur_column])
                 case 'slip_angle':
-                    data.slip_angle = float(row[1])
+                    data.slip_angle = float(row[cur_column])
                 case 'dcamber_0':
-                    data.dcamber_0 = float(row[1])
+                    data.dcamber_0 = float(row[cur_column])
                 case 'dcamber_1':
-                    data.dcamber_1 = float(row[1])
+                    data.dcamber_1 = float(row[cur_column])
                 case 'friction_limit_angle':
-                    data.friction_limit_angle = float(row[1])
+                    data.friction_limit_angle = float(row[cur_column])
                 case 'cold_pressure':
-                    data.cold_pressure = float(row[1])
+                    data.cold_pressure = float(row[cur_column])
                 case 'pressure_increase_per_psi':
-                    data.pressure_increase_per_psi_Nm = float(row[1])
+                    data.pressure_increase_per_psi_Nm = float(row[cur_column])
                 case 'flex_increase_per_psi':
-                    data.flex_increase_Nm = float(row[1])
+                    data.flex_increase_Nm = float(row[cur_column])
                 case 'rr_resistance_per_psi':
-                    data.rer_resistance_per_psi_Nm = float(row[1])
+                    data.rer_resistance_per_psi_Nm = float(row[cur_column])
                 case 'loss_footprint_pressure_rise':
-                    data.loss_footprint_pressure_rise = float(row[1])
+                    data.loss_footprint_pressure_rise = float(row[cur_column])
                 case 'ideal_pressure':
-                    data.ideal_pressure = float(row[1])
+                    data.ideal_pressure = float(row[cur_column])
                 case 'flex_gain':
-                    data.flex_gain = float(row[1])
+                    data.flex_gain = float(row[cur_column])
                 case 'falloff_level':
-                    data.falloff_level = float(row[1])
+                    data.falloff_level = float(row[cur_column])
                 case 'falloff_speed':
-                    data.falloff_speed = float(row[1])
+                    data.falloff_speed = float(row[cur_column])
                 case 'surface_transfer':
-                    data.surface_transfer = float(row[1])
+                    data.surface_transfer = float(row[cur_column])
                 case 'patch_transfer':
-                    data.patch_transfer = float(row[1])
+                    data.patch_transfer = float(row[cur_column])
                 case 'core_transfer':
-                    data.core_transfer = float(row[1])
+                    data.core_transfer = float(row[cur_column])
                 case 'internal_core_transfer':
-                    data.internal_core_transfer = float(row[1])
+                    data.internal_core_transfer = float(row[cur_column])
                 case 'friction_temp':
-                    data.friction_temp_K = float(row[1])
+                    data.friction_temp_K = float(row[cur_column])
                 case 'rolling_resistance_temp':
-                    data.rolling_resistance_temp_K = float(row[1])
+                    data.rolling_resistance_temp_K = float(row[cur_column])
                 case 'gamma_curve_slip':
-                    data.gamma_curve_slip = float(row[1])
+                    data.gamma_curve_slip = float(row[cur_column])
                 case 'grain_gain':
-                    data.grain_gain = float(row[1])
+                    data.grain_gain = float(row[cur_column])
                 case 'gamma_blistering_slip':
-                    data.gamma_blistering_slip = float(row[1])
+                    data.gamma_blistering_slip = float(row[cur_column])
                 case 'blistering_gain':
-                    data.blistering_gain = float(row[1])
+                    data.blistering_gain = float(row[cur_column])
                 case 'cool_factor':
-                    data.cool_factor = float(row[1])
+                    data.cool_factor = float(row[cur_column])
                 case 'surface_rr_temp':
-                    data.surface_rr_temp_K = float(row[1])
+                    data.surface_rr_temp_K = float(row[cur_column])
                 case _:
                     pass
     return data

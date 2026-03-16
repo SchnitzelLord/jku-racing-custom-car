@@ -1,8 +1,14 @@
+import math
 import os.path
 import random
+
+import pylab as p
 from OCC.Core.BRep import BRep_Tool
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
-from OCC.Core.TopAbs import TopAbs_FACE
+from OCC.Core.TopAbs import TopAbs_VERTEX
+from OCC.Core.gp import gp_Pnt
+from OCC.Extend.TopologyUtils import TopologyExplorer
+
 from custom_car.occ.step_reader import read_step_files
 from custom_car.parser import Parser
 from custom_car.template_copier import Template
@@ -15,8 +21,10 @@ class Viewer:
         self.display, self.start_display, self.add_menu, self.add_function_to_menu = init_display()
         self.front_sus_data = OccData()
         self.rear_sus_data = OccData()
-        self.isActive = False
+        self.isHub = False
+        self.isRod = False
         self.isFront = True
+        self.curHub: list[float] = [0,0,0]
         self.add_menu("STEP import")
         self.add_menu("Select DWB Suspension Points")
         self.add_menu("Select STRUT Suspension Points")
@@ -29,7 +37,7 @@ class Viewer:
         self.add_function_to_menu("Select STRUT Suspension Points", self.select_rear_STRUT)
         self.add_function_to_menu("Select STRUT Suspension Points", self.save_selection)
         self.add_function_to_menu("Export", self.process_data)
-        self.display.GetContext().Activate(TopAbs_FACE)
+        self.display.SetSelectionModeShape()
         self.display.register_select_callback(self.on_select)
         self.start_display()
 
@@ -44,43 +52,81 @@ class Viewer:
         files = read_step_files(os.path.join(INPUT_DIR, "step"))
         self.display.EraseAll()
         for file in files:
-            #color = Quantity_Color(random.random(), random.random(), random.random(), Quantity_TOC_RGB)
-            #self.display.DisplayColoredShape(file, color)
-            self.display.DisplayShape(file, update=False)
+            t = TopologyExplorer(file)
+            for solid in t.solids():
+                color = Quantity_Color(random.random(), random.random(), random.random(), Quantity_TOC_RGB)
+                self.display.DisplayColoredShape(solid, color)
+            #self.display.DisplayShape(solid, update=False)
         self.display.FitAll()
         self.display.Repaint()
 
     def select_front_DWB(self):
         self.front_sus_data.isDWB = True
-        self.isActive = True
+        self.isHub = True
         self.isFront = True
         message = "Select Points of front left in this order: Hub Center, Top Front, Top Rear, Bottom Front, \nBottom Rear, Tyre Top, Tyre Bottom, Car Steer, Tyre Steer"
-
+        print(message)
 
     def select_rear_DWB(self):
         self.rear_sus_data.isDWB = True
-        self.isActive = True
+        self.isHub = True
         self.isFront = False
         message = "Select Points of rear left in this order: Hub Center, Top Front, Top Rear, Bottom Front, \nBottom Rear, Tyre Top, Tyre Bottom, Car Steer, Tyre Steer"
-        print(message)
+        print(message) # TODO: change message to "select rod"
 
     def select_front_STRUT(self):
-        self.isActive = True
+        self.isHub = True
         self.isFront = True
 
     def select_rear_STRUT(self):
-        self.isActive = True
+        self.isHub = True
         self.isFront = False
 
     def save_selection(self):
-        self.isActive = False
+        self.isHub = False
+        self.isRod = False
 
     def on_select(self, shapes, *kwargs):
-        if self.isActive:
+        if self.isHub:
             for shape in shapes:
-                p = BRep_Tool.Pnt(shape)
+                t = TopologyExplorer(shape)
+                p = gp_Pnt(0,0,0) # TODO: get center point and save in right sus_data
+                self.curHub = [p.X(), p.Y(), p.Z()]
                 if self.isFront:
                     self.front_sus_data.add_point(p.X(), p.Y(), p.Z())
                 else:
                     self.rear_sus_data.add_point(p.X(), p.Y(), p.Z())
-        print("Selected")
+                self.isRod = True
+                self.isHub = False
+        elif self.isRod:
+            for shape in shapes:
+                t = TopologyExplorer(shape)
+                vertices_shapes = t.vertices()
+                vertices_coord = []
+                for vertex in vertices_shapes:
+                    p = BRep_Tool.Pnt(vertex)
+                    vertices_coord.append([p.X(), p.Y(), p.Z()])
+                points = get_points(vertices_coord, self.curHub)
+                if self.isFront:
+                    self.front_sus_data.add_point(points[0][0], points[0][1], points[0][2])
+                    self.front_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+                else:
+                    self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
+                    self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+
+def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
+    min_point: list[float] = []
+    min_distance: float = 1000000000
+    max_point: list[float] = []
+    max_distance: float = 0
+    for vertex in vertices:
+        cur_vector = [vertex[0] - hub_point[0], vertex[1] - hub_point[1], vertex[2] - hub_point[2]]
+        cur_distance = math.sqrt(math.pow(cur_vector[0], 2) + math.pow(cur_vector[1], 2) + math.pow(cur_vector[2], 2))
+        if cur_distance[0] < min_distance[0]:
+            min_distance = cur_distance
+            min_point = vertex.copy()
+        if cur_distance[0] > max_distance[0]:
+            max_distance = cur_distance
+            max_point = vertex.copy()
+    point_list = [min_point, max_point]
+    return point_list

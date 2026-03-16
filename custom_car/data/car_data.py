@@ -59,7 +59,13 @@ class CarData:
         return self
 
     def parse_tyre_data(self, filename: Path):
-        self.tyres.append(parse_tyre_data(filename))
+        with open(filename) as csvfile:
+            reader = csv.reader(csvfile, delimiter=',')
+            row = next(reader)
+            num_columns = len(row)
+            for i in range(num_columns):
+                if i != 0:
+                    self.tyres.append(parse_tyre_data(filename, i))
 
 
     def write_car_data(self, output_path: Path, front_sus_data: OccData, rear_sus_data: OccData):
