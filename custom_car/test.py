@@ -1,17 +1,202 @@
-from OCC.Core import BRepTools
-from OCC.Display.SimpleGui import init_display
-from OCC.Core.BRepPrimAPI import BRepPrimAPI_MakeBox
-from OCC.Core.TopAbs import TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE
+import math
+import os
+import random
+import time
+from OCC.Display.backend import load_backend
+load_backend("pyqt5")
+from OCC.Display.qtDisplay import qtViewer3d
+from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction
+from OCC.Core.BRep import BRep_Tool
+from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
+from OCC.Core.gp import gp_Pnt
+from OCC.Extend.TopologyUtils import TopologyExplorer
 
-display, start_display, add_menu, add_function_to_menu = init_display()
+from custom_car.occ.step_reader import read_step_files
+from custom_car.parser import Parser
+from custom_car.template_copier import Template
+from custom_car.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR
+from custom_car.occ.occ_data import OccData
 
-box = BRepPrimAPI_MakeBox(10,10,10).Shape()
-display.DisplayShape(box, update=True)
 
-display.SetSelectionMode(TopAbs_VERTEX)
 
-def on_select(shapes):
-    pass
+class View(QMainWindow):
+    def __init__(self):
+        super().__init__()
 
-display.register_select_callback(on_select)
-start_display()
+        self.front_sus_data = OccData()
+        self.rear_sus_data = OccData()
+        self.isHub = False
+        self.isRod = False
+        self.isFront = True
+        self.curHub: list[float] = [0, 0, 0]
+
+        self.title = "JKU AC Custom Car"
+        self.resize(1280, 720)
+
+        self.viewer = qtViewer3d(self)
+        self.setCentralWidget(self.viewer)
+        self.display = self.viewer._display
+
+        self.viewer.InitDriver()
+
+        toolbar = QToolBar("Import")
+        self.addToolBar(toolbar)
+
+        step_import_button = QAction("Import STEP Files", self)
+        step_import_button.triggered.connect(self.import_step)
+        toolbar.addAction(step_import_button)
+
+        front_dwb_button = QAction("Select Front DWB", self)
+        front_dwb_button.triggered.connect(self.select_front_DWB)
+        toolbar.addAction(front_dwb_button)
+        rear_dwb_button = QAction("Select Rear DWB", self)
+        rear_dwb_button.triggered.connect(self.select_rear_DWB)
+        toolbar.addAction(rear_dwb_button)
+        front_strut_button = QAction("Select Front Strut", self)
+        front_strut_button.triggered.connect(self.select_front_STRUT)
+        toolbar.addAction(front_strut_button)
+        rear_strut_button = QAction("Select Rear DWB", self)
+        rear_strut_button.triggered.connect(self.select_rear_STRUT)
+        toolbar.addAction(rear_strut_button)
+        save_selection_button = QAction("Save (Current) Selection", self)
+        save_selection_button.triggered.connect(self.save_selection)
+        toolbar.addAction(save_selection_button)
+        toolbar.addAction(save_selection_button)
+        reset_button = QAction("Save (Current) Selection", self)
+        reset_button.triggered.connect(self.reset_data)
+        toolbar.addAction(reset_button)
+        toolbar.addAction(reset_button)
+
+        export_button = QAction("Export to AC Car", self)
+        export_button.triggered.connect(self.process_data)
+        toolbar.addAction(export_button)
+
+        self.display.register_select_callback(self.on_select)
+        self.display.SetSelectionModeShape()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+
+        self.viewer.InitDriver()
+        self.display.View.MustBeResized()
+
+    def process_data(self):
+        template = Template(TEMPLATE_DIR, OUTPUT_DIR)
+        template.copy_car_template_to_output()
+        parser = Parser(INPUT_DIR, template.output)
+        data = parser.parse_car_data()
+        self.front_sus_data.set_values("front")
+        self.rear_sus_data.set_values("rear")
+        data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data)
+
+    def import_step(self):
+        files = read_step_files(os.path.join(INPUT_DIR, "step"))
+        self.display.EraseAll()
+        for file in files:
+            t = TopologyExplorer(file)
+            for solid in t.solids():
+                color = Quantity_Color(random.random(), random.random(), random.random(), Quantity_TOC_RGB)
+                self.display.DisplayColoredShape(solid, color)
+        self.display.FitAll()
+        self.display.Repaint()
+
+    def select_front_DWB(self):
+        self.front_sus_data.isDWB = True
+        self.isHub = True
+        self.isFront = True
+        message = "Select Points of front left in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        print(message)
+
+    def select_rear_DWB(self):
+        self.rear_sus_data.isDWB = True
+        self.isHub = True
+        self.isFront = False
+        message = "Select Points of front left in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        print(message)  # TODO: display message in GUI
+
+    def select_front_STRUT(self):
+        self.isHub = True
+        self.isFront = True
+        message = "Select Points of rear left in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+
+    def select_rear_STRUT(self):
+        self.isHub = True
+        self.isFront = False
+        message = "Select Points of rear left in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+
+    def save_selection(self):
+        self.isHub = False
+        self.isRod = False
+        self.isFront = False
+
+    def on_select(self, shapes, *kwargs):
+        if self.isHub:
+            for shape in shapes:
+                t = TopologyExplorer(shape)
+                # TODO: get center point and save in right sus_data
+                vertices_shapes = t.vertices()
+                vertices_coord = []
+                for vertex in vertices_shapes:
+                    p = BRep_Tool.Pnt(vertex)
+                    vertices_coord.append([p.X(), p.Y(), p.Z()])
+                center = get_center_point(vertices_coord)
+                self.curHub = [center.X(), center.Y(), center.Z()]
+                if self.isFront:
+                    self.front_sus_data.add_point(center.X(), center.Y(), center.Z())
+                else:
+                    self.rear_sus_data.add_point(center.X(), center.Y(), center.Z())
+                self.isRod = True
+                self.isHub = False
+        elif self.isRod:
+            for shape in shapes:
+                t = TopologyExplorer(shape)
+                vertices_shapes = t.vertices()
+                vertices_coord = []
+                for vertex in vertices_shapes:
+                    p = BRep_Tool.Pnt(vertex)
+                    vertices_coord.append([p.X(), p.Y(), p.Z()])
+                points = get_points(vertices_coord, self.curHub)
+                if self.isFront:
+                    self.front_sus_data.add_point(points[0][0], points[0][1], points[0][2])
+                    self.front_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+                else:
+                    self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
+                    self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+
+    def reset_data(self):
+        self.front_sus_data = OccData()
+        self.rear_sus_data = OccData()
+        self.isHub = False
+        self.isRod = False
+        self.isFront = True
+        self.curHub = [0, 0, 0]
+
+def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
+    min_point: list[float] = []
+    min_distance: float = 1000000000
+    max_point: list[float] = []
+    max_distance: float = 0
+    for vertex in vertices:
+        cur_vector = [vertex[0] - hub_point[0], vertex[1] - hub_point[1], vertex[2] - hub_point[2]]
+        cur_distance = math.sqrt(
+            math.pow(cur_vector[0], 2) + math.pow(cur_vector[1], 2) + math.pow(cur_vector[2], 2))
+        if cur_distance < min_distance:
+            min_distance = cur_distance
+            min_point = vertex.copy()
+        if cur_distance > max_distance:
+            max_distance = cur_distance
+            max_point = vertex.copy()
+    point_list = [min_point, max_point]
+    return point_list
+
+def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
+    start_time = time.time()
+    total_x = 0
+    total_y = 0
+    total_z = 0
+    length = len(vertices)
+    for vertex in vertices:
+        total_x += vertex[0]
+        total_y += vertex[1]
+        total_z += vertex[2]
+    return gp_Pnt(total_x / length, total_y / length, total_z / length)

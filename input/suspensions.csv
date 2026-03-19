@@ -1,11 +1,10 @@
 Name,FRONT,REAR,HEAVE_FRONT
 wheelbase,2,"",
 front_weight,0.3,,
-ABS_stiffness,20000,500,
-type,DWB,DWB,
+ARB_stiffness,20000,500,
 cg_wheel_distance,0,0,
 track_width,0,0,
-push_rod,0,0,
+push_rod,0,0,0
 sprung_mass,0,0,
 rom_offset,0,0,
 toe_out,0,0,
