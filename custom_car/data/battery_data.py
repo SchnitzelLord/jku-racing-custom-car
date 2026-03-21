@@ -6,7 +6,7 @@ class BatteryData:
     def __init__(self):
         self.capacity: float = 0.0
         self.starting_charge: float = 0.0
-        self.consumption: float = 0.0
+        self.consumption: float = 0.0 # TODO: clear up what values are being used
 
 def parse_battery_data(filename: Path) -> BatteryData:
     data = BatteryData()
@@ -25,7 +25,12 @@ def parse_battery_data(filename: Path) -> BatteryData:
     return data
 
 def write_battery_data(data: BatteryData, output_path: Path):
-    writer = Writer(output_path / 'car.ini')
-    writer.load()
-    writer.set_value('FUEL', 'CONSUMPTION', data.consumption)
-    writer.save()
+    try:
+        writer = Writer(output_path / 'car.ini')
+        writer.load()
+        writer.set_value('FUEL', 'CONSUMPTION', data.consumption)
+        writer.save()
+    except FileNotFoundError:
+        print("car.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)

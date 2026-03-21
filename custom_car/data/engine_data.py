@@ -46,8 +46,13 @@ def parse_engine_data(filename: Path) -> EngineData:
     return data
 
 def write_engine_data(data: EngineData, output_path: Path):
-    writer = Writer(output_path / 'engine.ini')
-    writer.load()
-    writer.set_multiple_values('ENGINE_DATA', ['ALTITUDE_SENSITIVITY', 'INERTIA', 'LIMITER', 'LIMITER_HZ', 'MINIMUM',], [data.altitude_sensitivity, data.inertia, data.rev_limiter, data.rev_limiter_frequency, data.idle_rpm])
-    writer.set_multiple_values('COAST_REF', ['RPM', 'TORQUE', 'NON_LINEARITY'], [data.coast_rpm, data.braking_torque_Nm, data.coast_linearity])
-    writer.save()
+    try:
+        writer = Writer(output_path / 'engine.ini')
+        writer.load()
+        writer.set_multiple_values('ENGINE_DATA', ['ALTITUDE_SENSITIVITY', 'INERTIA', 'LIMITER', 'LIMITER_HZ', 'MINIMUM',], [data.altitude_sensitivity, data.inertia, data.rev_limiter, data.rev_limiter_frequency, data.idle_rpm])
+        writer.set_multiple_values('COAST_REF', ['RPM', 'TORQUE', 'NON_LINEARITY'], [data.coast_rpm, data.braking_torque_Nm, data.coast_linearity])
+        writer.save()
+    except FileNotFoundError:
+        print("engine.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)

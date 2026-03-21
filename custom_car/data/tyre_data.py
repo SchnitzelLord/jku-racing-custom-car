@@ -132,12 +132,13 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read
     return data
 
 def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
-    writer = Writer(output_path / 'tyres.ini')
-    strings = ['FRONT', 'REAR']
-    if cur_tyre_idx == 0:
-        for s in strings:
-            writer.load()
-            input_str = f"""
+    try:
+        writer = Writer(output_path / 'tyres.ini')
+        strings = ['FRONT', 'REAR']
+        if cur_tyre_idx == 0:
+            for s in strings:
+                writer.load()
+                input_str = f"""
 [{s}]
 NAME={data.name}
 SHORT_NAME=ST
@@ -179,13 +180,13 @@ FALLOFF_LEVEL={data.falloff_level}
 FALLOFF_SPEED={data.falloff_speed}
 
 """
-            if s == 'FRONT':
-                writer.insert_after_section('COMPOUND_DEFAULT', input_str)
-            else:
-                writer.insert_after_section('THERMAL_FRONT', input_str)
-            writer.save()
-            writer.load()
-            input_thermal = f"""
+                if s == 'FRONT':
+                    writer.insert_after_section('COMPOUND_DEFAULT', input_str)
+                else:
+                    writer.insert_after_section('THERMAL_FRONT', input_str)
+                writer.save()
+                writer.load()
+                input_thermal = f"""
 [THERMAL_{s}]
 SURFACE_TRANSFER={data.surface_transfer}
 PATCH_TRANSFER={data.patch_transfer}
@@ -202,15 +203,15 @@ COOL_FACTOR={data.cool_factor}
 SURFACE_ROLLING_K={data.surface_rr_temp_K}
 
 """
-            if s == 'FRONT':
-                writer.insert_after_section('FRONT', input_thermal)
-            else:
-                writer.insert_after_section(f'REAR', input_thermal)
-            writer.save()
-    else:
-        for s in strings:
-            writer.load()
-            input_str = f"""
+                if s == 'FRONT':
+                    writer.insert_after_section('FRONT', input_thermal)
+                else:
+                    writer.insert_after_section(f'REAR', input_thermal)
+                writer.save()
+        else:
+            for s in strings:
+                writer.load()
+                input_str = f"""
 [{s}_{cur_tyre_idx}]
 NAME={data.name}
 SHORT_NAME=ST
@@ -252,13 +253,13 @@ FALLOFF_LEVEL={data.falloff_level}
 FALLOFF_SPEED={data.falloff_speed}
 
 """
-            if s == 'FRONT':
-                writer.insert_after_section(f'THERMAL_REAR_{cur_tyre_idx}', input_str)
-            else:
-                writer.insert_after_section(f'THERMAL_FRONT_{cur_tyre_idx}', input_str)
-            writer.save()
-            writer.load()
-            input_thermal = f"""
+                if s == 'FRONT':
+                    writer.insert_after_section(f'THERMAL_REAR_{cur_tyre_idx}', input_str)
+                else:
+                    writer.insert_after_section(f'THERMAL_FRONT_{cur_tyre_idx}', input_str)
+                writer.save()
+                writer.load()
+                input_thermal = f"""
 [THERMAL_{s}_{cur_tyre_idx}]
 SURFACE_TRANSFER={data.surface_transfer}
 PATCH_TRANSFER={data.patch_transfer}
@@ -275,8 +276,12 @@ COOL_FACTOR={data.cool_factor}
 SURFACE_ROLLING_K={data.surface_rr_temp_K}
 
 """
-            if s == 'FRONT':
-                writer.insert_after_section(f'FRONT_{cur_tyre_idx}', input_thermal)
-            else:
-                writer.insert_after_section(f'REAR_{cur_tyre_idx}', input_thermal)
-            writer.save()
+                if s == 'FRONT':
+                    writer.insert_after_section(f'FRONT_{cur_tyre_idx}', input_thermal)
+                else:
+                    writer.insert_after_section(f'REAR_{cur_tyre_idx}', input_thermal)
+                writer.save()
+    except FileNotFoundError:
+        print("tyres.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)

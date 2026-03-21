@@ -26,7 +26,12 @@ def parse_brake_data(filename: Path) -> BrakeData:
     return data
 
 def write_brake_data(data: BrakeData, output_path: Path):
-    writer = Writer(output_path / 'brakes.ini')
-    writer.load()
-    writer.set_multiple_values('DATA', ['MAX_TORQUE', 'FRONT_SHARE', 'HANDBRAKE_TORQUE'], [data.max_torque, data.brake_toque_front_percentage, data.handbrake_torque_rear_percentage])
-    writer.save()
+    try:
+        writer = Writer(output_path / 'brakes.ini')
+        writer.load()
+        writer.set_multiple_values('DATA', ['MAX_TORQUE', 'FRONT_SHARE', 'HANDBRAKE_TORQUE'], [data.max_torque, data.brake_toque_front_percentage, data.handbrake_torque_rear_percentage])
+        writer.save()
+    except FileNotFoundError:
+        print("brakes.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)

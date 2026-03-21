@@ -27,7 +27,12 @@ def parse_pitstop_data(filename: Path) -> Pitstop:
 
 def write_pitstop_data(data: Pitstop, output_path: Path):
     if data.has_data:
-        writer = Writer(output_path / 'car.ini')
-        writer.load()
-        writer.set_multiple_values('PIT_STOP', ['TYRE_CHANGE_TIME_SEC', 'FUEL_LITER_TIME_SEC'], [data.tire_change_time_sec, data.battery_charge_time_sec])
-        writer.save()
+        try:
+            writer = Writer(output_path / 'car.ini')
+            writer.load()
+            writer.set_multiple_values('PIT_STOP', ['TYRE_CHANGE_TIME_SEC', 'FUEL_LITER_TIME_SEC'], [data.tire_change_time_sec, data.battery_charge_time_sec])
+            writer.save()
+        except FileNotFoundError:
+            print("car.ini does not exist and could not be written to")
+        except Exception as ex:
+            print(ex)

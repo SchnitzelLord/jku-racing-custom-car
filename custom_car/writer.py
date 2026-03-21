@@ -6,8 +6,11 @@ class Writer:
         self.temp_lines: list[str] = []
 
     def load(self):
-        with open(self.path, 'r') as file:
-            self.temp_lines = file.readlines()
+        try:
+            with open(self.path, 'r') as file:
+                self.temp_lines = file.readlines()
+        except FileNotFoundError:
+            print("File does not exist")
 
     def save(self):
         with open(self.path, 'w') as file:

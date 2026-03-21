@@ -44,9 +44,11 @@ def parse_wing_data(filename: Path, cur_column: int) -> Wing:
     return data
 
 def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_controller_idx: int) -> int:
-    writer = Writer(output_path / 'aero.ini')
-    writer.load()
-    input_str = f"""
+    try:
+        #write_setup_wing_data(data, output_path, cur_wing_idx)
+        writer = Writer(output_path / 'aero.ini')
+        writer.load()
+        input_str = f"""
 [WING_{cur_wing_idx}]
 NAME={data.name}
 CHORD={data.length}
@@ -70,12 +72,12 @@ ZONE_RIGHT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
 YAW_CL_GAIN=-0.0
 
 """
-    if cur_wing_idx == 0:
-        writer.insert_after_section('HEADER', input_str)
-    else:
-        writer.insert_after_section(f'WING_{cur_wing_idx - 1}', input_str)
-    if data.is_movable:
-        input_brake = f"""
+        if cur_wing_idx == 0:
+            writer.insert_after_section('HEADER', input_str)
+        else:
+            writer.insert_after_section(f'WING_{cur_wing_idx - 1}', input_str)
+        if data.is_movable:
+            input_brake = f"""
 [DYNAMIC_CONTROLLER_{cur_controller_idx}]					
 WING={cur_wing_idx}									
 COMBINATOR={data.combinator_mode}							    
@@ -86,8 +88,8 @@ UP_LIMIT={data.max_angle}
 DOWN_LIMIT={data.min_angle}
 
 """
-        cur_controller_idx += 1
-        input_speed = f"""
+            cur_controller_idx += 1
+            input_speed = f"""
 [DYNAMIC_CONTROLLER_{cur_controller_idx}]					
 WING={cur_wing_idx}									
 COMBINATOR={data.combinator_mode}							    
@@ -98,11 +100,36 @@ UP_LIMIT={data.max_angle}
 DOWN_LIMIT={data.min_angle}
 
 """
-        writer.insert_after_section(f'WING_{cur_wing_idx}', input_brake)
-        writer.insert_after_section(f'DYNAMIC_CONTROLLER_{cur_controller_idx - 1}', input_speed)
-    writer.save()
-    return cur_controller_idx + 1
+            writer.insert_after_section(f'WING_{cur_wing_idx}', input_brake)
+            writer.insert_after_section(f'DYNAMIC_CONTROLLER_{cur_controller_idx - 1}', input_speed)
+        writer.save()
+    except FileNotFoundError:
+        print("aero.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)
+    finally:
+        return cur_controller_idx + 1
 
 
-def write_setup_wing_data(data: Wing, output_path: str, cur_wing_idx: int):
-    pass # possible delete function if not necessary
+def write_setup_wing_data(data: Wing, output_path: Path, cur_wing_idx: int):
+    try:
+        writer = Writer(output_path / "setup.ini")
+        writer.load()
+        input_str = f"""
+[WING_{cur_wing_idx}]
+SHOW_CLICKS=0
+TAB=AERO
+NAME={data.name}
+MIN=-999999999
+MAX=999999999
+STEP=1
+POS_X=0.5
+POS_Y=4
+HELP=HELP_REAR_WING
+"""
+        writer.insert_after_section('GEARS', input_str)
+        writer.save()
+    except FileNotFoundError:
+        print("setup.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)

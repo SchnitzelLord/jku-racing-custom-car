@@ -28,9 +28,6 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'ARB_stiffness':
                     data.ARB_stiffness_front_Nm = float(row[1])
                     data.ARB_stiffness_back_Nm = float(row[2])
-                #case 'type':
-                #    data.front_suspension.type = get_suspension_type(str(row[1]))
-                #    data.back_suspension.type = get_suspension_type(str(row[2]))
                 case 'cg_wheel_distance':
                     data.front_suspension.cg_wheel_distance_meter = float(row[1])
                     data.back_suspension.cg_wheel_distance_meter = float(row[2])
@@ -47,37 +44,6 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'rim_offset':
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
-                # insert WB/strut data here
-                #case 'WB_top_front':
-                #    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_front = extract_coordinates(row[1])
-                #    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_front = extract_coordinates(row[2])
-                #case 'WB_top_rear':
-                #    if data.front_suspension.check_DWB(): data.front_suspension.WB_top_rear = extract_coordinates(row[1])
-                #    if data.back_suspension.check_DWB(): data.back_suspension.WB_top_rear = extract_coordinates(row[2])
-                #case 'WB_tyre_top':
-                #    if data.front_suspension.check_DWB(): data.front_suspension.WB_tyre_top = extract_coordinates(row[1])
-                #    if data.back_suspension.check_DWB(): data.back_suspension.WB_tyre_top = extract_coordinates(row[2])
-                #case 'WB_bottom_front':
-                #    data.front_suspension.WB_bottom_front = extract_coordinates(row[1])
-                #    data.back_suspension.WB_bottom_front = extract_coordinates(row[2])
-                #case 'WB_bottom_rear':
-                #    data.front_suspension.WB_bottom_rear = extract_coordinates(row[1])
-                #    data.back_suspension.WB_bottom_rear = extract_coordinates(row[2])
-                #case 'WB_tyre_bottom':
-                #    data.front_suspension.WB_tyre_bottom = extract_coordinates(row[1])
-                #    data.back_suspension.WB_tyre_bottom = extract_coordinates(row[2])
-                #case 'WB_car_steer':
-                #    data.front_suspension.WB_steer = extract_coordinates(row[1])
-                #    data.back_suspension.WB_steer = extract_coordinates(row[2])
-                #case 'WB_tyre_steer':
-                #    data.front_suspension.WB_tyre_steer = extract_coordinates(row[1])
-                #    data.back_suspension.WB_tyre_steer = extract_coordinates(row[2])
-                #case 'STRUT_car':
-                #    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_car = extract_coordinates(row[1])
-                #    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_car = extract_coordinates(row[2])
-                #case 'STRUT_tyre':
-                #    if data.front_suspension.check_STRUT(): data.front_suspension.STRUT_tyre = extract_coordinates(row[1])
-                #    if data.back_suspension.check_STRUT(): data.back_suspension.STRUT_tyre = extract_coordinates(row[2])
                 case 'toe_out':
                     data.front_suspension.toe_out_meter = float(row[1])
                     data.back_suspension.toe_out_meter = float(row[2])
@@ -149,19 +115,16 @@ def get_suspension_type(in_type: str) -> str:
         case _:
             return 'DWB'
 
-def extract_coordinates(input_str: str) -> list[str]:
-    coords = input_str.split(';')
-    return coords
-
 def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccData):
-    writer = Writer(output_path / 'suspensions.ini')
-    writer.load()
-    if sus_data.isDWB:
-        data.type = 'DWB'
-    else:
-        data.type = 'STRUT'
-    if sus_data.isDWB:
-        dwb_strut_string = f"""
+    try:
+        writer = Writer(output_path / 'suspensions.ini')
+        writer.load()
+        if sus_data.isDWB:
+            data.type = 'DWB'
+        else:
+            data.type = 'STRUT'
+        if sus_data.isDWB:
+            dwb_strut_string = f"""
 WBCAR_TOP_FRONT={','.join(map(str, sus_data.WB_top_front))}
 WBCAR_TOP_REAR={','.join(map(str, sus_data.WB_top_rear))}
 WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
@@ -171,8 +134,8 @@ WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
 WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
 WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
 """
-    else:
-        dwb_strut_string = f"""
+        else:
+            dwb_strut_string = f"""
 STRUT_CAR={','.join(map(str, sus_data.STRUT_car))}
 STRUT_TYRE={','.join(map(str, sus_data.STRUT_tyre))}
 WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
@@ -181,7 +144,7 @@ WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
 WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
 WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
 """
-    input_str = f"""
+        input_str = f"""
 [{position}]
 TYPE={data.type}
 BASEY={data.cg_wheel_distance_meter}
@@ -204,7 +167,7 @@ DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
 DAMP_FAST_REBOUNDTHRESHOLD=0
 
 """
-    heave_str = f"""
+        heave_str = f"""
 [{position}]
 SPRING_RATE={data.spring_rate_Nm}
 PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
@@ -221,12 +184,16 @@ DAMP_FAST_REBOUNDTHRESHOLD=0
 
 """
 
-    if position == 'FRONT':
-        writer.insert_after_section('ARB', input_str)
-    elif position == 'HEAVE_FRONT':
-        writer.insert_after_section('FRONT', heave_str)
-    elif position == 'REAR':
-        writer.insert_after_section('HEAVE_FRONT', input_str)
-    else:
-        print('error')
-    writer.save()
+        if position == 'FRONT':
+            writer.insert_after_section('ARB', input_str)
+        elif position == 'HEAVE_FRONT':
+            writer.insert_after_section('FRONT', heave_str)
+        elif position == 'REAR':
+            writer.insert_after_section('HEAVE_FRONT', input_str)
+        else:
+            print('error')
+        writer.save()
+    except FileNotFoundError:
+        print('suspensions.ini does not exist and could not be written to')
+    except Exception as ex:
+        print(ex)

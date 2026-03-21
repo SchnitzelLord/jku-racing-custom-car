@@ -3,9 +3,11 @@ import os
 import random
 import time
 from OCC.Display.backend import load_backend
+from PyQt5.QtGui import QIcon
+
 load_backend("pyqt5")
 from OCC.Display.qtDisplay import qtViewer3d
-from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction
+from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction, QLabel
 from OCC.Core.BRep import BRep_Tool
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
 from OCC.Core.gp import gp_Pnt
@@ -14,7 +16,7 @@ from OCC.Extend.TopologyUtils import TopologyExplorer
 from custom_car.occ.step_reader import read_step_files
 from custom_car.parser import Parser
 from custom_car.template_copier import Template
-from custom_car.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR
+from custom_car.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR, ROOT_DIR
 from custom_car.occ.occ_data import OccData
 
 
@@ -23,6 +25,7 @@ class Viewer(QMainWindow):
     def __init__(self):
         super().__init__()
 
+        # Setup data
         self.front_sus_data = OccData()
         self.rear_sus_data = OccData()
         self.isHub = False
@@ -30,15 +33,18 @@ class Viewer(QMainWindow):
         self.isFront = True
         self.curHub: list[float] = [0, 0, 0]
 
-        self.title = "JKU AC Custom Car"
+        # Setup Qt window
+        self.setWindowTitle("JKU AC Custom Car")
+        self.setWindowIcon(QIcon(os.path.join(ROOT_DIR, "custom_car", "resources", "icon.png")))
         self.resize(1280, 720)
 
+        # Setup Viewer
         self.viewer = qtViewer3d(self)
         self.setCentralWidget(self.viewer)
         self.display = self.viewer._display
 
         self.viewer.InitDriver()
-
+        # Setup Toolbar
         toolbar = QToolBar("Import")
         self.addToolBar(toolbar)
 
@@ -62,7 +68,7 @@ class Viewer(QMainWindow):
         save_selection_button.triggered.connect(self.save_selection)
         toolbar.addAction(save_selection_button)
         toolbar.addAction(save_selection_button)
-        reset_button = QAction("Save (Current) Selection", self)
+        reset_button = QAction("Reset Selection", self)
         reset_button.triggered.connect(self.reset_data)
         toolbar.addAction(reset_button)
         toolbar.addAction(reset_button)
@@ -70,9 +76,14 @@ class Viewer(QMainWindow):
         export_button = QAction("Export to AC Car", self)
         export_button.triggered.connect(self.process_data)
         toolbar.addAction(export_button)
+        # Setup status bar
+        self.status_bar = self.statusBar()
+        self.select_message = QLabel("No Selection")
+        self.status_bar.addPermanentWidget(self.select_message)
 
+        # Setup Selection
         self.display.register_select_callback(self.on_select)
-        self.display.SetSelectionModeShape()
+        self.display.SetSelectionModeVertex()
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -80,6 +91,7 @@ class Viewer(QMainWindow):
         self.viewer.InitDriver()
         self.display.View.MustBeResized()
 
+    # Takes the selected data and csv files and converts them to the AC car
     def process_data(self):
         template = Template(TEMPLATE_DIR, OUTPUT_DIR)
         template.copy_car_template_to_output()
@@ -90,6 +102,8 @@ class Viewer(QMainWindow):
         data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data)
 
     def import_step(self):
+        loading_widget = QLabel("Loading Files")
+        self.status_bar.addWidget(loading_widget)
         files = read_step_files(os.path.join(INPUT_DIR, "step"))
         self.display.EraseAll()
         for file in files:
@@ -99,35 +113,47 @@ class Viewer(QMainWindow):
                 self.display.DisplayColoredShape(solid, color)
         self.display.FitAll()
         self.display.Repaint()
+        self.status_bar.removeWidget(loading_widget)
+        self.status_bar.showMessage("Loaded all STEP files", 4000)
 
     def select_front_DWB(self):
         self.front_sus_data.isDWB = True
         self.isHub = True
         self.isFront = True
-        message = "Select Points of front left in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
-        print(message)
+        message = "Select Points of front left suspension in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        self.select_message.setText(message)
 
     def select_rear_DWB(self):
         self.rear_sus_data.isDWB = True
         self.isHub = True
         self.isFront = False
-        message = "Select Points of front left in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
-        print(message)  # TODO: display message in GUI
+        message = "Select Points of rear left suspension in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        self.select_message.setText(message)
 
     def select_front_STRUT(self):
         self.isHub = True
         self.isFront = True
-        message = "Select Points of rear left in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        message = "Select Points of front left suspension in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        self.select_message.setText(message)
 
     def select_rear_STRUT(self):
         self.isHub = True
         self.isFront = False
-        message = "Select Points of rear left in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        message = "Select Points of rear left suspension in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
+        self.select_message.setText(message)
 
     def save_selection(self):
         self.isHub = False
         self.isRod = False
         self.isFront = False
+
+    def reset_data(self):
+        self.front_sus_data = OccData()
+        self.rear_sus_data = OccData()
+        self.isHub = False
+        self.isRod = False
+        self.isFront = True
+        self.curHub = [0, 0, 0]
 
     def on_select(self, shapes, *kwargs):
         if self.isHub:
@@ -163,14 +189,6 @@ class Viewer(QMainWindow):
                     self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
 
-    def reset_data(self):
-        self.front_sus_data = OccData()
-        self.rear_sus_data = OccData()
-        self.isHub = False
-        self.isRod = False
-        self.isFront = True
-        self.curHub = [0, 0, 0]
-
 def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
     min_point: list[float] = []
     min_distance: float = 1000000000
@@ -190,7 +208,6 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
     return point_list
 
 def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
-    start_time = time.time()
     total_x = 0
     total_y = 0
     total_z = 0

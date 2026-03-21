@@ -61,11 +61,12 @@ def parse_drivetrain_data(filename: Path) -> DrivetrainData:
     return data
 
 def write_drivetrain_data(data: DrivetrainData, output_path: Path): # also needs to write in setup.ini
-    writer = Writer(output_path / 'drivetrain.ini')
-    writer.load()
-    writer.set_value('TRACTION', 'TYPE', data.drive_type)
-    if data.drive_type == 'AWD':
-        input_str = f"""
+    try:
+        writer = Writer(output_path / 'drivetrain.ini')
+        writer.load()
+        writer.set_value('TRACTION', 'TYPE', data.drive_type)
+        if data.drive_type == 'AWD':
+            input_str = f"""
 [AWD]
 FRONT_SHARE={data.front_share}
 FRONT_DIFF_POWER={data.front_diff_power}
@@ -79,5 +80,9 @@ REAR_DIFF_COAST={data.rear_diff_coast}
 REAR_DIFF_PRELOAD={data.rear_diff_preload}
 
 """
-        writer.insert_after_section('DIFFERENTIAL', input_str)
-    writer.save()
+            writer.insert_after_section('DIFFERENTIAL', input_str)
+        writer.save()
+    except FileNotFoundError:
+        print("drivetrain.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)

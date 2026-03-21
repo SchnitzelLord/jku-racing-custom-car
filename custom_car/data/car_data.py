@@ -84,15 +84,25 @@ class CarData:
             write_tyre_data(tyre, data_path, self.tyres.index(tyre))
 
     def write_general_data(self, output_path: Path):
-        writer = Writer(output_path / 'car.ini')
-        writer.load()
-        writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, self.inertia])
-        writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'], [self.steer_lock_degrees, self.steer_ratio])
-        writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'], [self.pickup_front_height, self.pickup_rear_height])
-        writer.save()
+        try:
+            writer = Writer(output_path / 'car.ini')
+            writer.load()
+            writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, self.inertia])
+            writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'], [self.steer_lock_degrees, self.steer_ratio])
+            writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'], [self.pickup_front_height, self.pickup_rear_height])
+            writer.save()
+        except FileNotFoundError:
+            print("car.ini does not exist and could not be written to")
+        except Exception:
+            print("Could not write car.ini data")
 
     def write_collision_data(self, output_path: Path):
-        writer = Writer(output_path / 'colliders.ini')
-        writer.load()
-        writer.set_multiple_values('COLLIDER_0', ['CENTRE', 'SIZE'], [', '.join(['1', '2', '3']), ', '.join(map(str, self.dimensions))]) # need distance from CG
-        writer.save()
+        try:
+            writer = Writer(output_path / 'colliders.ini')
+            writer.load()
+            writer.set_multiple_values('COLLIDER_0', ['CENTRE', 'SIZE'], [', '.join(['0.0', '0.0', '0.0']), ', '.join(map(str, self.dimensions))])
+            writer.save()
+        except FileNotFoundError:
+            print("colliders.ini does not exist and could not be written to")
+        except Exception:
+            print("Could not write colliders.ini data")

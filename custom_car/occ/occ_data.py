@@ -48,6 +48,6 @@ class OccData:
                 self.WB_tyre_steer = self.point_list[7]
                 self.WB_steer = self.point_list[8]
         except IndexError:
-            print(f"No data: {side}")
+            print(f"Missing data: {side}")
 
 

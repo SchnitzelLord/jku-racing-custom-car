@@ -86,12 +86,17 @@ def parse_electronics_data(filename: Path) -> ElectronicsData:
 
 
 def write_electronics_data(data: ElectronicsData, output_path: Path):
-    writer = Writer(output_path / 'electronics.ini')
-    writer.load()
-    if data.has_ABS:
-        writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slip_ratio_limit, 1, data.ABS_active, data.ABS_pulse_frequency_Hz])
-    if data.has_TC:
-        writer.set_multiple_values('TRACTION_CONTROL', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ', 'MIN_SPEED_KMH'], [data.TC_slip_ratio_limit, 1, data.TC_active, data.TC_pulse_frequency_Hz, data.TC_min_speed_kmh])
-    if data.has_EDL:
-        writer.set_multiple_values('EDL', ['PRESENT', 'ACTIVE', 'MAX_SPIN_POWER', 'MAX_SPIN_COAST', 'BRAKE_TORQUE_POWER', 'BRAKE_TORQUE_COAST', 'DEAD_ZONE_POWER', 'DEAD_ZONE_COAST'], [1, data.EDL_active, data.EDL_max_brake_torque_power, data.EDL_max_brake_torque_coast, data.EDL_brake_torque_power, data.EDL_brake_torque_coast, data.EDL_dead_zone_power, data.EDL_dead_zone_coast])
-    writer.save()
+    try:
+        writer = Writer(output_path / 'electronics.ini')
+        writer.load()
+        if data.has_ABS:
+            writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slip_ratio_limit, 1, data.ABS_active, data.ABS_pulse_frequency_Hz])
+        if data.has_TC:
+            writer.set_multiple_values('TRACTION_CONTROL', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ', 'MIN_SPEED_KMH'], [data.TC_slip_ratio_limit, 1, data.TC_active, data.TC_pulse_frequency_Hz, data.TC_min_speed_kmh])
+        if data.has_EDL:
+            writer.set_multiple_values('EDL', ['PRESENT', 'ACTIVE', 'MAX_SPIN_POWER', 'MAX_SPIN_COAST', 'BRAKE_TORQUE_POWER', 'BRAKE_TORQUE_COAST', 'DEAD_ZONE_POWER', 'DEAD_ZONE_COAST'], [1, data.EDL_active, data.EDL_max_brake_torque_power, data.EDL_max_brake_torque_coast, data.EDL_brake_torque_power, data.EDL_brake_torque_coast, data.EDL_dead_zone_power, data.EDL_dead_zone_coast])
+        writer.save()
+    except FileNotFoundError:
+        print("electronics.ini does not exist and could not be written to")
+    except Exception as ex:
+        print(ex)
