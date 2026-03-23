@@ -16,6 +16,7 @@ class Writer:
         with open(self.path, 'w') as file:
             file.writelines(self.temp_lines)
 
+    # Searches for the value in the specified section and replaces it
     def set_value(self, section: str, key: str, value):
         cur_sec = None
         for i, line in enumerate(self.temp_lines):
@@ -29,6 +30,7 @@ class Writer:
         for i in range(len(keys)):
             self.set_value(section, keys[i], values[i])
 
+    # Inserts string after the end of the specified section
     def insert_after_section(self, section: str, input_str: str):
         cur_sec = None
         for i, line in enumerate(self.temp_lines):

@@ -7,7 +7,7 @@ class TyreData:
         self.name: str = ''
         self.width: float = 0.0
         self.radius_tyre: float = 0.0
-        self.radius_rim: float = 0.0 #add 1 inch = 2.54 cm
+        self.radius_rim: float = 0.0
         self.inertia: float = 0.0 # rim + tire + brake disc
         self.damping_rate: float = 0.0 # N sec/m
         self.spring_rate_Nm: float = 0.0
@@ -16,7 +16,7 @@ class TyreData:
         self.rolling_resistance: float = 0.0
         self.rr_velocity: float = 0.0 # rolling resistance velocity squared
         self.slip_angle: float = 0.0
-        self.dcamber_0: float = 0.0 # need second one
+        self.dcamber_0: float = 0.0
         self.dcamber_1: float = 0.0
         self.friction_limit_angle: float = 0.0
         self.cold_pressure: float = 0.0
@@ -33,6 +33,7 @@ class TyreData:
         self.flex_gain: float = 0.0
         self.falloff_level: float = 0.0
         self.falloff_speed: float = 0.0
+
         # thermal data
         self.surface_transfer: float = 0.0
         self.patch_transfer: float = 0.0
@@ -62,7 +63,7 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read
                 case 'radius_tyre':
                     data.radius_tyre = float(row[cur_column])
                 case 'radius_rim':
-                    data.radius_rim = float(row[cur_column]) + 2.54
+                    data.radius_rim = float(row[cur_column]) + 2.54 # add 1 inch = 2.54 cm
                 case 'inertia':
                     data.inertia = float(row[cur_column])
                 case 'damping_rate':

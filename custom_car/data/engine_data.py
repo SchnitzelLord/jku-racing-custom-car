@@ -7,7 +7,6 @@ class EngineData:
         self.horsepower: float = 0.0
         self.altitude_sensitivity: float = 0.0
         self.inertia: float = 0.0
-        self.has_rev_limiter: bool = False
         self.rev_limiter: float = 0.0
         self.rev_limiter_frequency: float = 0.0
         self.idle_rpm: float = 0.0
@@ -30,8 +29,6 @@ def parse_engine_data(filename: Path) -> EngineData:
                     data.inertia = float(row[1])
                 case 'rev_limiter':
                     data.rev_limiter = float(row[1])
-                    if float(row[1]) != 0:
-                        data.has_rev_limiter = True
                 case 'rev_limiter_frequency':
                     data.rev_limiter_frequency = float(row[1])
                 case 'idle_rpm':

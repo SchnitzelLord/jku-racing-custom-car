@@ -1,13 +1,13 @@
 import math
 import os
 import random
-import time
+from pathlib import Path
 from OCC.Display.backend import load_backend
 from PyQt5.QtGui import QIcon
-
+# Needs to be loaded before qtViewer3d can be imported
 load_backend("pyqt5")
 from OCC.Display.qtDisplay import qtViewer3d
-from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction, QLabel
+from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction, QLabel, QFileDialog
 from OCC.Core.BRep import BRep_Tool
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
 from OCC.Core.gp import gp_Pnt
@@ -32,6 +32,8 @@ class Viewer(QMainWindow):
         self.isRod = False
         self.isFront = True
         self.curHub: list[float] = [0, 0, 0]
+        self.input = INPUT_DIR
+        self.output = OUTPUT_DIR
 
         # Setup Qt window
         self.setWindowTitle("JKU AC Custom Car")
@@ -48,10 +50,15 @@ class Viewer(QMainWindow):
         toolbar = QToolBar("Import")
         self.addToolBar(toolbar)
 
+        select_input_button = QAction("Select Input Directory", self)
+        select_input_button.triggered.connect(self.select_input)
+        toolbar.addAction(select_input_button)
+        select_output_button = QAction("Select Output Directory", self)
+        select_output_button.triggered.connect(self.select_output)
+        toolbar.addAction(select_output_button)
         step_import_button = QAction("Import STEP Files", self)
         step_import_button.triggered.connect(self.import_step)
         toolbar.addAction(step_import_button)
-
         front_dwb_button = QAction("Select Front DWB", self)
         front_dwb_button.triggered.connect(self.select_front_DWB)
         toolbar.addAction(front_dwb_button)
@@ -72,10 +79,10 @@ class Viewer(QMainWindow):
         reset_button.triggered.connect(self.reset_data)
         toolbar.addAction(reset_button)
         toolbar.addAction(reset_button)
-
         export_button = QAction("Export to AC Car", self)
         export_button.triggered.connect(self.process_data)
         toolbar.addAction(export_button)
+
         # Setup status bar
         self.status_bar = self.statusBar()
         self.select_message = QLabel("No Selection")
@@ -87,15 +94,14 @@ class Viewer(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
-
         self.viewer.InitDriver()
         self.display.View.MustBeResized()
 
     # Takes the selected data and csv files and converts them to the AC car
     def process_data(self):
-        template = Template(TEMPLATE_DIR, OUTPUT_DIR)
+        template = Template(TEMPLATE_DIR, self.output)
         template.copy_car_template_to_output()
-        parser = Parser(INPUT_DIR, template.output)
+        parser = Parser(self.input, template.output)
         data = parser.parse_car_data()
         self.front_sus_data.set_values("front")
         self.rear_sus_data.set_values("rear")
@@ -106,6 +112,7 @@ class Viewer(QMainWindow):
         self.status_bar.addWidget(loading_widget)
         files = read_step_files(os.path.join(INPUT_DIR, "step"))
         self.display.EraseAll()
+        # Splits each object up into separate shapes to make selection easier
         for file in files:
             t = TopologyExplorer(file)
             for solid in t.solids():
@@ -159,7 +166,6 @@ class Viewer(QMainWindow):
         if self.isHub:
             for shape in shapes:
                 t = TopologyExplorer(shape)
-                # TODO: get center point and save in right sus_data
                 vertices_shapes = t.vertices()
                 vertices_coord = []
                 for vertex in vertices_shapes:
@@ -188,6 +194,21 @@ class Viewer(QMainWindow):
                 else:
                     self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+
+    def select_input(self):
+        dialog = QFileDialog(self)
+        dialog.setFileMode(QFileDialog.Directory)
+        if dialog.exec_():
+            file_names = dialog.selectedFiles()
+            self.input = Path(file_names[0])
+
+    def select_output(self):
+        dialog = QFileDialog(self)
+        dialog.setFileMode(QFileDialog.Directory)
+        if dialog.exec_():
+            file_names = dialog.selectedFiles()
+            self.output = Path(file_names[0])
+
 
 def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
     min_point: list[float] = []
