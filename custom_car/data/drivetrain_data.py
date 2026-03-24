@@ -1,5 +1,7 @@
 import csv
 from pathlib import Path
+from textwrap import dedent
+
 from custom_car.writer import Writer
 
 class DrivetrainData:
@@ -66,20 +68,20 @@ def write_drivetrain_data(data: DrivetrainData, output_path: Path): # also needs
         writer.load()
         writer.set_value('TRACTION', 'TYPE', data.drive_type)
         if data.drive_type == 'AWD':
-            input_str = f"""
-[AWD]
-FRONT_SHARE={data.front_share}
-FRONT_DIFF_POWER={data.front_diff_power}
-FRONT_DIFF_COAST={data.front_diff_coast}
-FRONT_DIFF_PRELOAD={data.front_diff_preload}
-CENTRE_DIFF_POWER={data.centre_diff_power}
-CENTRE_DIFF_COAST={data.centre_diff_coast}
-CENTRE_DIFF_PRELOAD={data.centre_diff_preload}
-REAR_DIFF_POWER={data.rear_diff_power}
-REAR_DIFF_COAST={data.rear_diff_coast}
-REAR_DIFF_PRELOAD={data.rear_diff_preload}
-
-"""
+            input_str = dedent(f"""
+            [AWD]
+            FRONT_SHARE={data.front_share}
+            FRONT_DIFF_POWER={data.front_diff_power}
+            FRONT_DIFF_COAST={data.front_diff_coast}
+            FRONT_DIFF_PRELOAD={data.front_diff_preload}
+            CENTRE_DIFF_POWER={data.centre_diff_power}
+            CENTRE_DIFF_COAST={data.centre_diff_coast}
+            CENTRE_DIFF_PRELOAD={data.centre_diff_preload}
+            REAR_DIFF_POWER={data.rear_diff_power}
+            REAR_DIFF_COAST={data.rear_diff_coast}
+            REAR_DIFF_PRELOAD={data.rear_diff_preload}
+            
+            """)
             writer.insert_after_section('DIFFERENTIAL', input_str)
         writer.save()
     except FileNotFoundError:

@@ -1,5 +1,7 @@
 import csv
 from pathlib import Path
+from textwrap import dedent
+
 from custom_car.data.part_suspension_data import PartSuspensionData
 from custom_car.occ.occ_data import OccData
 from custom_car.writer import Writer
@@ -124,65 +126,65 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
         else:
             data.type = 'STRUT'
         if sus_data.isDWB:
-            dwb_strut_string = f"""
-WBCAR_TOP_FRONT={','.join(map(str, sus_data.WB_top_front))}
-WBCAR_TOP_REAR={','.join(map(str, sus_data.WB_top_rear))}
-WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
-WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
-WBTYRE_TOP={','.join(map(str, sus_data.WB_tyre_top))}
-WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
-WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
-WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
-"""
+            dwb_strut_string = dedent(f"""
+            WBCAR_TOP_FRONT={','.join(map(str, sus_data.WB_top_front))}
+            WBCAR_TOP_REAR={','.join(map(str, sus_data.WB_top_rear))}
+            WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
+            WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
+            WBTYRE_TOP={','.join(map(str, sus_data.WB_tyre_top))}
+            WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
+            WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
+            WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
+            """)
         else:
-            dwb_strut_string = f"""
-STRUT_CAR={','.join(map(str, sus_data.STRUT_car))}
-STRUT_TYRE={','.join(map(str, sus_data.STRUT_tyre))}
-WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
-WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
-WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
-WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
-WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
-"""
-        input_str = f"""
-[{position}]
-TYPE={data.type}
-BASEY={data.cg_wheel_distance_meter}
-TRACK={data.track_width_meter}
-ROD_LENGTH={data.push_rod_length_meter}
-HUB_MASS={data.sprung_mass_kg}
-RIM_OFFSET={data.rim_offset_meter}{dwb_strut_string}TOE_OUT={data.toe_out_meter}
-STATIC_CAMBER={data.static_camber_degrees}
-SPRING_RATE={data.spring_rate_Nm}
-PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
-BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
-BUMPSTOP_UP={data.bump_stop_up_distance}
-BUMPSTOP_DN={data.bump_stop_down_distance}
-PACKER_RANGE={data.total_movement_range}
-DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
-DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
-DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
-DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
-DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
-DAMP_FAST_REBOUNDTHRESHOLD=0
-
-"""
-        heave_str = f"""
-[{position}]
-SPRING_RATE={data.spring_rate_Nm}
-PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
-BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
-BUMPSTOP_UP={data.bump_stop_up_distance}
-BUMPSTOP_DN={data.bump_stop_down_distance}
-PACKER_RANGE={data.total_movement_range}
-DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
-DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
-DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
-DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
-DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
-DAMP_FAST_REBOUNDTHRESHOLD=0
-
-"""
+            dwb_strut_string = dedent(f"""
+            STRUT_CAR={','.join(map(str, sus_data.STRUT_car))}
+            STRUT_TYRE={','.join(map(str, sus_data.STRUT_tyre))}
+            WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
+            WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
+            WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
+            WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
+            WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
+            """)
+        input_str = dedent(f"""
+        [{position}]
+        TYPE={data.type}
+        BASEY={data.cg_wheel_distance_meter}
+        TRACK={data.track_width_meter}
+        ROD_LENGTH={data.push_rod_length_meter}
+        HUB_MASS={data.sprung_mass_kg}
+        RIM_OFFSET={data.rim_offset_meter}{dwb_strut_string}TOE_OUT={data.toe_out_meter}
+        STATIC_CAMBER={data.static_camber_degrees}
+        SPRING_RATE={data.spring_rate_Nm}
+        PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
+        BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
+        BUMPSTOP_UP={data.bump_stop_up_distance}
+        BUMPSTOP_DN={data.bump_stop_down_distance}
+        PACKER_RANGE={data.total_movement_range}
+        DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
+        DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
+        DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
+        DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
+        DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
+        DAMP_FAST_REBOUNDTHRESHOLD=0
+        
+        """)
+        heave_str = dedent(f"""
+        [{position}]
+        SPRING_RATE={data.spring_rate_Nm}
+        PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
+        BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
+        BUMPSTOP_UP={data.bump_stop_up_distance}
+        BUMPSTOP_DN={data.bump_stop_down_distance}
+        PACKER_RANGE={data.total_movement_range}
+        DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
+        DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
+        DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
+        DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
+        DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
+        DAMP_FAST_REBOUNDTHRESHOLD=0
+        
+        """)
 
         if position == 'FRONT':
             writer.insert_after_section('ARB', input_str)

@@ -19,8 +19,6 @@ from custom_car.template_copier import Template
 from custom_car.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR, ROOT_DIR
 from custom_car.occ.occ_data import OccData
 
-
-
 class Viewer(QMainWindow):
     def __init__(self):
         super().__init__()

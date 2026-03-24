@@ -1,5 +1,7 @@
 import csv
 from pathlib import Path
+from textwrap import dedent
+
 from custom_car.writer import Writer
 
 class Wing:
@@ -48,58 +50,58 @@ def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_c
         #write_setup_wing_data(data, output_path, cur_wing_idx)
         writer = Writer(output_path / 'aero.ini')
         writer.load()
-        input_str = f"""
-[WING_{cur_wing_idx}]
-NAME={data.name}
-CHORD={data.length}
-SPAN={data.width}
-POSITION={','.join(map(str, data.positon))}
-LUT_AOA_CL=wing_{data.name}_AOA_CL.lut
-LUT_GH_CL=height_{data.name}_CL.lut							
-CL_GAIN=1.0
-LUT_AOA_CD=wing_{data.name}_AOA_CD.lut
-LUT_GH_CD=height_{data.name}_CD.lut							; Height aero drag multiplier table
-CD_GAIN=1.0
-ANGLE={data.starting_angle_degrees}
-ZONE_FRONT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
-ZONE_FRONT_CD=0    ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
-ZONE_REAR_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
-ZONE_REAR_CD=0     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
-ZONE_LEFT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
-ZONE_LEFT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
-ZONE_RIGHT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
-ZONE_RIGHT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
-YAW_CL_GAIN=-0.0
-
-"""
+        input_str = dedent(f"""
+        [WING_{cur_wing_idx}]
+        NAME={data.name}
+        CHORD={data.length}
+        SPAN={data.width}
+        POSITION={','.join(map(str, data.positon))}
+        LUT_AOA_CL=wing_{data.name}_AOA_CL.lut
+        LUT_GH_CL=height_{data.name}_CL.lut							
+        CL_GAIN=1.0
+        LUT_AOA_CD=wing_{data.name}_AOA_CD.lut
+        LUT_GH_CD=height_{data.name}_CD.lut							; Height aero drag multiplier table
+        CD_GAIN=1.0
+        ANGLE={data.starting_angle_degrees}
+        ZONE_FRONT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
+        ZONE_FRONT_CD=0    ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
+        ZONE_REAR_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
+        ZONE_REAR_CD=0     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
+        ZONE_LEFT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
+        ZONE_LEFT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
+        ZONE_RIGHT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
+        ZONE_RIGHT_CD=0.01     ; CD=CD*(1.0+ZONE_0_CD*DAMAGE)
+        YAW_CL_GAIN=-0.0
+        
+        """)
         if cur_wing_idx == 0:
             writer.insert_after_section('HEADER', input_str)
         else:
             writer.insert_after_section(f'WING_{cur_wing_idx - 1}', input_str)
         if data.is_movable:
-            input_brake = f"""
-[DYNAMIC_CONTROLLER_{cur_controller_idx}]					
-WING={cur_wing_idx}									
-COMBINATOR={data.combinator_mode}							    
-INPUT=BRAKE								    
-LUT=wing_{data.name}_controller_brake.lut			
-FILTER=0.90								    
-UP_LIMIT={data.max_angle}								
-DOWN_LIMIT={data.min_angle}
-
-"""
+            input_brake = dedent(f"""
+            [DYNAMIC_CONTROLLER_{cur_controller_idx}]					
+            WING={cur_wing_idx}									
+            COMBINATOR={data.combinator_mode}							    
+            INPUT=BRAKE								    
+            LUT=wing_{data.name}_controller_brake.lut			
+            FILTER=0.90								    
+            UP_LIMIT={data.max_angle}								
+            DOWN_LIMIT={data.min_angle}
+            
+            """)
             cur_controller_idx += 1
-            input_speed = f"""
-[DYNAMIC_CONTROLLER_{cur_controller_idx}]					
-WING={cur_wing_idx}									
-COMBINATOR={data.combinator_mode}							    
-INPUT=SPEED_KMH							    
-LUT=wing_{data.name}_controller_brake.lut			
-FILTER=0.90								    
-UP_LIMIT={data.max_angle}								
-DOWN_LIMIT={data.min_angle}
-
-"""
+            input_speed = dedent(f"""
+            [DYNAMIC_CONTROLLER_{cur_controller_idx}]					
+            WING={cur_wing_idx}									
+            COMBINATOR={data.combinator_mode}							    
+            INPUT=SPEED_KMH							    
+            LUT=wing_{data.name}_controller_brake.lut			
+            FILTER=0.90								    
+            UP_LIMIT={data.max_angle}								
+            DOWN_LIMIT={data.min_angle}
+            
+            """)
             writer.insert_after_section(f'WING_{cur_wing_idx}', input_brake)
             writer.insert_after_section(f'DYNAMIC_CONTROLLER_{cur_controller_idx - 1}', input_speed)
         writer.save()
@@ -115,18 +117,18 @@ def write_setup_wing_data(data: Wing, output_path: Path, cur_wing_idx: int):
     try:
         writer = Writer(output_path / "setup.ini")
         writer.load()
-        input_str = f"""
-[WING_{cur_wing_idx}]
-SHOW_CLICKS=0
-TAB=AERO
-NAME={data.name}
-MIN=-999999999
-MAX=999999999
-STEP=1
-POS_X=0.5
-POS_Y=4
-HELP=HELP_REAR_WING
-"""
+        input_str = dedent(f"""
+        [WING_{cur_wing_idx}]
+        SHOW_CLICKS=0
+        TAB=AERO
+        NAME={data.name}
+        MIN=-999999999
+        MAX=999999999
+        STEP=1
+        POS_X=0.5
+        POS_Y=4
+        HELP=HELP_REAR_WING
+        """)
         writer.insert_after_section('GEARS', input_str)
         writer.save()
     except FileNotFoundError:
