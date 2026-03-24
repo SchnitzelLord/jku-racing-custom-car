@@ -32,23 +32,23 @@ class TyreData:
         self.ls_expy: float = 0.8
         self.dx_ref: float = 1.7
         self.dy_ref: float = 1.7
-        self.flex_gain: float = 0.0
+        self.flex_gain: float = 0.12
         self.falloff_level: float = 0.0
-        self.falloff_speed: float = 0.0
+        self.falloff_speed: float = 1.0
 
         # thermal data
-        self.surface_transfer: float = 0.0
-        self.patch_transfer: float = 0.0
-        self.core_transfer: float = 0.0
-        self.internal_core_transfer: float = 0.0
+        self.surface_transfer: float = 0.017
+        self.patch_transfer: float = 0.00027
+        self.core_transfer: float = 0.00406
+        self.internal_core_transfer: float = 0.00093
         self.friction_temp_K: float = 0.0
         self.rolling_resistance_temp_K: float = 0.0
-        self.gamma_curve_slip: float = 0.0
-        self.grain_gain: float = 0.0 # slipangle * (1+gain%)
-        self.gamma_blistering_slip: float = 0.0
-        self.blistering_gain: float = 0.0
+        self.surface_rolling_temp_K: float = 0.0
+        self.gamma_curve_slip: float = 1.2
+        self.grain_gain: float = 0.6
+        self.gamma_blistering_slip: float = 1.2
+        self.blistering_gain: float = 0.6
         self.cool_factor: float = 0.0
-        self.surface_rr_temp_K: float = 0.0
 
 
 def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read all data yet
@@ -100,6 +100,16 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read
                     data.loss_footprint_pressure_rise = float(row[cur_column])
                 case 'ideal_pressure':
                     data.ideal_pressure = float(row[cur_column])
+                case 'fz0':
+                    data.fz0 = float(row[cur_column])
+                case 'ls_expy':
+                    data.ls_expy = float(row[cur_column])
+                case 'ls_expx':
+                    data.ls_expx = float(row[cur_column])
+                case 'dx_ref':
+                    data.dx_ref = float(row[cur_column])
+                case 'dy_ref':
+                    data.dy_ref = float(row[cur_column])
                 case 'flex_gain':
                     data.flex_gain = float(row[cur_column])
                 case 'falloff_level':
@@ -118,6 +128,8 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read
                     data.friction_temp_K = float(row[cur_column])
                 case 'rolling_resistance_temp':
                     data.rolling_resistance_temp_K = float(row[cur_column])
+                case 'surface_rolling_temp':
+                    data.surface_rolling_temp_K = float(row[cur_column])
                 case 'gamma_curve_slip':
                     data.gamma_curve_slip = float(row[cur_column])
                 case 'grain_gain':
@@ -128,8 +140,6 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData: # doesn't read
                     data.blistering_gain = float(row[cur_column])
                 case 'cool_factor':
                     data.cool_factor = float(row[cur_column])
-                case 'surface_rr_temp':
-                    data.surface_rr_temp_K = float(row[cur_column])
                 case _:
                     pass
     return data
@@ -181,6 +191,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
                 FLEX_GAIN={data.flex_gain}
                 FALLOFF_LEVEL={data.falloff_level}
                 FALLOFF_SPEED={data.falloff_speed}
+                CX_MULT=1.0
                 
                 """)
                 if s == 'FRONT':
@@ -197,13 +208,13 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
                 INTERNAL_CORE_TRANSFER={data.internal_core_transfer}					
                 FRICTION_K={data.friction_temp_K}			
                 ROLLING_K={data.rolling_resistance_temp_K}
+                SURFACE_ROLLING_K={data.surface_rolling_temp_K}
                 PERFORMANCE_CURVE=tcurve_{data.name}.lut				
                 GRAIN_GAMMA={data.gamma_curve_slip}				
                 GRAIN_GAIN={data.grain_gain}
                 BLISTER_GAMMA={data.gamma_blistering_slip}
                 BLISTER_GAIN={data.blistering_gain}
                 COOL_FACTOR={data.cool_factor}
-                SURFACE_ROLLING_K={data.surface_rr_temp_K}
                 
                 """)
                 if s == 'FRONT':
@@ -228,7 +239,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
                 DY1=-0.040
                 DX0=1.6438
                 DX1=-0.040
-                WEAR_CURVE={data.name}_{s.lower()}.lut		
+                WEAR_CURVE={data.name}_tyre.lut		
                 SPEED_SENSITIVITY={data.speed_sensitivity}
                 RELAXATION_LENGTH={data.relaxation_length}	
                 ROLLING_RESISTANCE_0={data.rolling_resistance}
@@ -254,6 +265,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
                 FLEX_GAIN={data.flex_gain}
                 FALLOFF_LEVEL={data.falloff_level}
                 FALLOFF_SPEED={data.falloff_speed}
+                CX_MULT=1.0
                 
                 """)
                 if s == 'FRONT':
@@ -270,13 +282,13 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
                 INTERNAL_CORE_TRANSFER={data.internal_core_transfer}					
                 FRICTION_K={data.friction_temp_K}			
                 ROLLING_K={data.rolling_resistance_temp_K}
+                SURFACE_ROLLING_K={data.surface_rolling_temp_K}
                 PERFORMANCE_CURVE=tcurve_{data.name}.lut				
                 GRAIN_GAMMA={data.gamma_curve_slip}				
                 GRAIN_GAIN={data.grain_gain}
                 BLISTER_GAMMA={data.gamma_blistering_slip}
                 BLISTER_GAIN={data.blistering_gain}
                 COOL_FACTOR={data.cool_factor}
-                SURFACE_ROLLING_K={data.surface_rr_temp_K}
                 
                 """)
                 if s == 'FRONT':

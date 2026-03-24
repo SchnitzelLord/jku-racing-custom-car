@@ -6,7 +6,7 @@ cg_wheel_distance,0,0,
 track_width,0,0,
 push_rod,0,0,0
 sprung_mass,0,0,
-rom_offset,0,0,
+rim_offset,0,0,
 toe_out,0,0,
 static_chamber,0,0,
 spring_rate,0,0,0
@@ -14,7 +14,7 @@ progressive_spring_rate,0,0,0
 bump_stop_spring_rate,0,0,0
 bump_stop_up,0,0,0
 bump_stop_down,0,0,0
-total_movement_range,0,0,0
+packer_range,0,0,0
 damper_wheel_rate_stiffness_slow_compression,0,0,0
 damper_wheel_rate_stiffness_fast_compression,0,0,0
 damper_wheel_rate_stiffness_slow_rebound,0,0,0

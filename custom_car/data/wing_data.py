@@ -57,10 +57,10 @@ def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_c
         SPAN={data.width}
         POSITION={','.join(map(str, data.positon))}
         LUT_AOA_CL=wing_{data.name}_AOA_CL.lut
-        LUT_GH_CL=height_{data.name}_CL.lut							
+        LUT_GH_CL=height_{data.name}_GH_CL.lut							
         CL_GAIN=1.0
         LUT_AOA_CD=wing_{data.name}_AOA_CD.lut
-        LUT_GH_CD=height_{data.name}_CD.lut							; Height aero drag multiplier table
+        LUT_GH_CD=height_{data.name}_GH_CD.lut							; Height aero drag multiplier table
         CD_GAIN=1.0
         ANGLE={data.starting_angle_degrees}
         ZONE_FRONT_CL=0     ; CL=CL/(1.0+ZONE_0_CL*DAMAGE)
@@ -96,7 +96,7 @@ def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_c
             WING={cur_wing_idx}									
             COMBINATOR={data.combinator_mode}							    
             INPUT=SPEED_KMH							    
-            LUT=wing_{data.name}_controller_brake.lut			
+            LUT=wing_{data.name}_controller_speed.lut			
             FILTER=0.90								    
             UP_LIMIT={data.max_angle}								
             DOWN_LIMIT={data.min_angle}

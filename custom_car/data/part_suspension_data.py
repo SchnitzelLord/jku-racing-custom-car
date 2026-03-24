@@ -26,7 +26,7 @@ class PartSuspensionData:
         self.toe_out_meter: float = 0.0 # length of steering arm
         self.static_camber_degrees: float = 0.0
         self.spring_rate_Nm: float = 0.0 # wheel rate stiffness
-        self.progressive_spring_rate_Nm: float = 0.0
+        self.progressive_spring_rate_Nm: float = 1.0
         self.bump_stop_spring_rate_Nm: float = 0.0
         self.bump_stop_up_distance: float = 0.0
         self.bump_stop_down_distance: float = 0.0

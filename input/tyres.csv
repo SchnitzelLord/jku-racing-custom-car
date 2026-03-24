@@ -11,7 +11,6 @@ relaxation_length,0
 rolling_resistance,0
 rr_velocity,0
 slip_angle,0
-tyre_flex,0
 dcamber_0,0
 dcamber_1,0
 friction_limit_angle,0
@@ -21,6 +20,11 @@ flex_increase_per_psi,0
 rr_resistance_per_psi,0
 loss_footprint_pressure_rise,0
 ideal_pressure,0
+fz0,0
+ls_epxy,0
+ls_expx,0
+dx_ref,0
+dy_ref,0
 flex_gain,0
 falloff_level,0
 falloff_speed,0
@@ -30,8 +34,9 @@ core_transfer,0
 internal_core_transfer,0
 friction_temp,0
 rolling_resistance_temp,0
+surface_rolling_remp,0
 gamma_curve_slip,0
 grain_gain,0
+gamma_blistering_slip,0
 blistering_gain,0
 cool_factor,0
-surface_rr_temp,0
