@@ -84,6 +84,10 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                     data.front_suspension.damper_wheel_rate_stiffness_fast_compression = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_fast_compression = float(row[2])
                     data.heaveFront.damper_wheel_rate_stiffness_fast_compression = float(row[3])
+                case 'damper_wheel_threshold':
+                    data.front_suspension.damper_wheel_threshold = float(row[1])
+                    data.front_suspension.damper_wheel_threshold = float(row[2])
+                    data.front_suspension.damper_wheel_threshold = float(row[3])
                 case 'damper_wheel_rate_stiffness_slow_rebound':
                     data.front_suspension.damper_wheel_rate_stiffness_slow_rebound = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_slow_rebound = float(row[2])
@@ -92,6 +96,10 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                     data.front_suspension.damper_wheel_rate_stiffness_fast_rebound = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_fast_rebound = float(row[2])
                     data.heaveFront.damper_wheel_rate_stiffness_fast_rebound = float(row[3])
+                case 'damper_wheel_rebound_threshold':
+                    data.front_suspension.damper_wheel_rebound_threshold = float(row[1])
+                    data.front_suspension.damper_wheel_rebound_threshold = float(row[2])
+                    data.front_suspension.damper_wheel_rebound_threshold = float(row[3])
                 case _:
                     pass
     return data
@@ -163,10 +171,10 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
         PACKER_RANGE={data.total_movement_range}
         DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
         DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
-        DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
+        DAMP_FAST_BUMPTHRESHOLD={data.damper_wheel_threshold}
         DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
         DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
-        DAMP_FAST_REBOUNDTHRESHOLD=0
+        DAMP_FAST_REBOUNDTHRESHOLD={data.damper_wheel_rebound_threshold}
         
         """)
         heave_str = dedent(f"""
@@ -179,10 +187,10 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
         PACKER_RANGE={data.total_movement_range}
         DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
         DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
-        DAMP_FAST_BUMPTHRESHOLD=0					; Damper bump slow/fast threshold in seconds
+        DAMP_FAST_BUMPTHRESHOLD={data.damper_wheel_threshold}
         DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
         DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
-        DAMP_FAST_REBOUNDTHRESHOLD=0
+        DAMP_FAST_REBOUNDTHRESHOLD={data.damper_wheel_rebound_threshold}
         
         """)
 

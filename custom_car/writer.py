@@ -39,3 +39,6 @@ class Writer:
             if cur_sec == section and line == '\n':
                 self.temp_lines.insert(i + 1, input_str)
                 return
+
+    def append_at_end(self, input_str: str):
+        self.temp_lines.append(input_str)

@@ -33,8 +33,10 @@ class PartSuspensionData:
         self.total_movement_range: float = 0.0
         self.damper_wheel_rate_stiffness_slow_compression: float = 0.0 # N sec/m
         self.damper_wheel_rate_stiffness_fast_compression: float = 0.0
+        self.damper_wheel_threshold: float = 0.0
         self.damper_wheel_rate_stiffness_slow_rebound: float = 0.0
         self.damper_wheel_rate_stiffness_fast_rebound: float = 0.0
+        self.damper_wheel_rebound_threshold: float = 0.0
 
     def check_DWB(self) -> bool:
         if self.type == 'DWB':
