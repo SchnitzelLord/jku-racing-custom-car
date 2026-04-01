@@ -4,19 +4,27 @@ from textwrap import dedent
 
 from custom_car.writer import Writer
 
+
 class Wing:
     def __init__(self):
         self.name: str = ''
         self.length: float = 0.0
         self.width: float = 0.0
-        self.positon: list[float] = [] # need to read position
+        self.positon: list[float] = []  # need to read position
         self.starting_angle_degrees: float = 0.0
         self.is_movable: bool = False
         self.combinator_mode: str = ''
         self.max_angle: float = 0.0
         self.min_angle: float = 0.0
 
+
 def parse_wing_data(filename: Path, cur_column: int) -> Wing:
+    """
+    Reads the tyre data from the specified file and column and returns a Wing object.
+    :param filename: The file to read from.
+    :param cur_column: The column of the file that contains data for this wing.
+    :return: A data object containing the tyre data.
+    """
     data = Wing()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -45,7 +53,16 @@ def parse_wing_data(filename: Path, cur_column: int) -> Wing:
     data.combinator_mode = 'ADD'
     return data
 
+
 def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_controller_idx: int) -> int:
+    """
+    Writes the provided wing data to a file in the specified output folder.
+    :param data: The tyre data object.
+    :param output_path: The path to the output folder.
+    :param cur_wing_idx: The index of the current wing in the internal wing list of the AeroData object.
+    :param cur_controller_idx: The index of the current controller that is synced over all wings.
+    :return: The new controller index.
+    """
     try:
         #write_setup_wing_data(data, output_path, cur_wing_idx)
         writer = Writer(output_path / 'aero.ini')

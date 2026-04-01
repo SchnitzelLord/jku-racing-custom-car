@@ -4,6 +4,7 @@ import random
 from pathlib import Path
 from OCC.Display.backend import load_backend
 from PyQt5.QtGui import QIcon
+
 # Needs to be loaded before qtViewer3d can be imported
 load_backend("pyqt5")
 from OCC.Display.qtDisplay import qtViewer3d
@@ -19,8 +20,12 @@ from custom_car.template_copier import Template
 from custom_car.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR, ROOT_DIR
 from custom_car.occ.occ_data import OccData
 
+
 class Viewer(QMainWindow):
     def __init__(self):
+        """
+        Initializes the main qt-window and the OCC-Viewer and returns a viewer object.
+        """
         super().__init__()
 
         # Setup data
@@ -77,7 +82,7 @@ class Viewer(QMainWindow):
         reset_button.triggered.connect(self.reset_data)
         toolbar.addAction(reset_button)
         toolbar.addAction(reset_button)
-        export_button = QAction("Export to AC Car", self)
+        export_button = QAction("Export as AC Car", self)
         export_button.triggered.connect(self.process_data)
         toolbar.addAction(export_button)
 
@@ -97,6 +102,10 @@ class Viewer(QMainWindow):
 
     # Takes the selected data and csv files and converts them to the AC car
     def process_data(self):
+        """
+        Copies the template files into the output folder.
+        Afterwards it takes the data from the input folder and the points selected in the GUI and replaces the template values.
+        """
         template = Template(TEMPLATE_DIR, self.output)
         template.copy_car_template_to_output()
         parser = Parser(self.input, template.output)
@@ -106,6 +115,9 @@ class Viewer(QMainWindow):
         data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data)
 
     def import_step(self):
+        """
+        Calls read_step_files() from step_reader.py and then displays each shape separately in a randomly selected color.
+        """
         loading_widget = QLabel("Loading Files")
         self.status_bar.addWidget(loading_widget)
         files = read_step_files(os.path.join(INPUT_DIR, "step"))
@@ -151,6 +163,7 @@ class Viewer(QMainWindow):
         self.isHub = False
         self.isRod = False
         self.isFront = False
+        self.select_message.setText("No Selection")
 
     def reset_data(self):
         self.front_sus_data = OccData()
@@ -159,8 +172,15 @@ class Viewer(QMainWindow):
         self.isRod = False
         self.isFront = True
         self.curHub = [0, 0, 0]
+        self.select_message.setText("Reset Data")
 
     def on_select(self, shapes, *kwargs):
+        """
+        If the viewer is in selection mode, the currently selected shape will be processed.
+        The shape is turned into a list of vertices and the needed points will be extracted.
+        :param shapes: The selected shape as a list of TopoDS_Shape.
+        :param kwargs: Arguments passed through selection callback. These are not used.
+        """
         if self.isHub:
             for shape in shapes:
                 t = TopologyExplorer(shape)
@@ -194,6 +214,9 @@ class Viewer(QMainWindow):
                     self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
 
     def select_input(self):
+        """
+        Opens a dialog window where the user can select an input directory. Overwrites the standard input path.
+        """
         dialog = QFileDialog(self)
         dialog.setFileMode(QFileDialog.Directory)
         if dialog.exec_():
@@ -201,6 +224,9 @@ class Viewer(QMainWindow):
             self.input = Path(file_names[0])
 
     def select_output(self):
+        """
+        Opens a dialog window where the user can select an output directory. Overwrites the standard output path.
+        """
         dialog = QFileDialog(self)
         dialog.setFileMode(QFileDialog.Directory)
         if dialog.exec_():
@@ -209,6 +235,12 @@ class Viewer(QMainWindow):
 
 
 def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
+    """
+    Calculates the needed connection points for the suspension based off the selected shape in the GUI.
+    :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
+    :param hub_point: The wheel hub center point which is used as reference.
+    :return: A list of the closest and farthest vertices in relation to the hub point, that will be used for the suspension. The first element is the closest and the second element is the farthest.
+    """
     min_point: list[float] = []
     min_distance: float = 1000000000
     max_point: list[float] = []
@@ -226,7 +258,13 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
     point_list = [min_point, max_point]
     return point_list
 
+
 def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
+    """
+    Calculates the center point of the selected shape in the GUI.
+    :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
+    :return: The center point that will be used as the 0,0,0 point of the suspension coordinate system as gp_Pnt.
+    """
     total_x = 0
     total_y = 0
     total_z = 0

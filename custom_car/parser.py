@@ -19,6 +19,11 @@ class Parser:
         self.output = output_str
 
     def parse_car_data(self) -> CarData:
+        """
+        Searches through the parser's input directory and calls the corresponding parse function for each file it finds.
+        It also copies all .lut files into the output directory.
+        :return:
+        """
         self.data = CarData()
         for file in os.scandir(self.input):
 

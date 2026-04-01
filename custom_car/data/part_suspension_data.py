@@ -37,13 +37,3 @@ class PartSuspensionData:
         self.damper_wheel_rate_stiffness_slow_rebound: float = 0.0
         self.damper_wheel_rate_stiffness_fast_rebound: float = 0.0
         self.damper_wheel_rebound_threshold: float = 0.0
-
-    def check_DWB(self) -> bool:
-        if self.type == 'DWB':
-            return True
-        return False
-
-    def check_STRUT(self) -> bool:
-        if self.type == 'STRUT':
-            return True
-        return False

@@ -6,6 +6,7 @@ from custom_car.data.part_suspension_data import PartSuspensionData
 from custom_car.occ.occ_data import OccData
 from custom_car.writer import Writer
 
+
 class SuspensionData:
     def __init__(self):
         self.wheelbase_meter: float = 0.0
@@ -16,7 +17,13 @@ class SuspensionData:
         self.back_suspension: PartSuspensionData = PartSuspensionData()
         self.heaveFront: PartSuspensionData = PartSuspensionData()
 
+
 def parse_suspension_data(filename: Path) -> SuspensionData:
+    """
+    Reads the suspension data from the specified file and returns a SuspensionData object. Expects three columns for front, rear and heave front to be present.
+    :param filename: The file to read from.
+    :return: A data object containing the suspension data.
+    """
     data = SuspensionData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -105,16 +112,24 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
     return data
 
 
-
 def write_suspension_data(data: SuspensionData, output_path: Path, front_data: OccData, back_data: OccData):
+    """
+    Writes the entire suspension data into a file in the specified output folder. First, it replaces some overarching values and then calls the necessary functions for front, rear and heave front.
+    :param data: The suspension data object.
+    :param output_path: The path to the output folder.
+    :param front_data: The front suspension data that was gathered using selection in the GUI.
+    :param back_data: The rear suspension data that was gathered using selection in the GUI.
+    """
     writer = Writer(output_path / 'suspensions.ini')
     writer.load()
-    writer.set_multiple_values('BASIC', ['WHEELBASE', 'CG_LOCATION'], [data.wheelbase_meter, data.front_weight_distribution_percentage])
+    writer.set_multiple_values('BASIC', ['WHEELBASE', 'CG_LOCATION'],
+                               [data.wheelbase_meter, data.front_weight_distribution_percentage])
     writer.set_multiple_values('ARB', ['FRONT', 'REAR'], [data.ARB_stiffness_front_Nm, data.ARB_stiffness_back_Nm])
     writer.save()
     write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data)
     write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccData())
     write_part_suspension_data(data.back_suspension, output_path, 'REAR', back_data)
+
 
 def get_suspension_type(in_type: str) -> str:
     match in_type:
@@ -125,7 +140,15 @@ def get_suspension_type(in_type: str) -> str:
         case _:
             return 'DWB'
 
+
 def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccData):
+    """
+    Inserts the correct section for the current part of the suspension data into a file in the specified output folder.
+    :param data: The suspension data object.
+    :param output_path: The path to the output folder.
+    :param position: The part of the suspension that is supposed to be written. Can be "FRONT", "REAR" or "HEAVE_FRONT".
+    :param sus_data: The suspension data that was gathered using selection in the GUI.
+    """
     try:
         writer = Writer(output_path / 'suspensions.ini')
         writer.load()
@@ -134,7 +157,7 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
         else:
             data.type = 'STRUT'
         if sus_data.isDWB:
-            dwb_strut_string = dedent(f"""
+            dwb_strut_string = f"""\
             WBCAR_TOP_FRONT={','.join(map(str, sus_data.WB_top_front))}
             WBCAR_TOP_REAR={','.join(map(str, sus_data.WB_top_rear))}
             WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
@@ -142,40 +165,40 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
             WBTYRE_TOP={','.join(map(str, sus_data.WB_tyre_top))}
             WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
             WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
-            WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
-            """)
+            WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}"""
         else:
-            dwb_strut_string = dedent(f"""
+            dwb_strut_string = f"""\
             STRUT_CAR={','.join(map(str, sus_data.STRUT_car))}
             STRUT_TYRE={','.join(map(str, sus_data.STRUT_tyre))}
             WBCAR_BOTTOM_FRONT={','.join(map(str, sus_data.WB_bottom_front))}
             WBCAR_BOTTOM_REAR={','.join(map(str, sus_data.WB_bottom_rear))}
             WBTYRE_BOTTOM={','.join(map(str, sus_data.WB_tyre_bottom))}
             WBCAR_STEER={','.join(map(str, sus_data.WB_steer))}
-            WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}
-            """)
+            WBTYRE_STEER={','.join(map(str, sus_data.WB_tyre_steer))}"""
+        # very disgusting string indentation, but it is (currently) the only way for it to be correctly indented in the file
         input_str = dedent(f"""
-        [{position}]
-        TYPE={data.type}
-        BASEY={data.cg_wheel_distance_meter}
-        TRACK={data.track_width_meter}
-        ROD_LENGTH={data.push_rod_length_meter}
-        HUB_MASS={data.sprung_mass_kg}
-        RIM_OFFSET={data.rim_offset_meter}{dwb_strut_string}TOE_OUT={data.toe_out_meter}
-        STATIC_CAMBER={data.static_camber_degrees}
-        SPRING_RATE={data.spring_rate_Nm}
-        PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
-        BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
-        BUMPSTOP_UP={data.bump_stop_up_distance}
-        BUMPSTOP_DN={data.bump_stop_down_distance}
-        PACKER_RANGE={data.total_movement_range}
-        DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
-        DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
-        DAMP_FAST_BUMPTHRESHOLD={data.damper_wheel_threshold}
-        DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
-        DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
-        DAMP_FAST_REBOUNDTHRESHOLD={data.damper_wheel_rebound_threshold}
-        
+            [{position}]
+            TYPE={data.type}
+            BASEY={data.cg_wheel_distance_meter}
+            TRACK={data.track_width_meter}
+            ROD_LENGTH={data.push_rod_length_meter}
+            HUB_MASS={data.sprung_mass_kg}
+            RIM_OFFSET={data.rim_offset_meter}
+{dwb_strut_string}
+            TOE_OUT={data.toe_out_meter}
+            STATIC_CAMBER={data.static_camber_degrees}
+            SPRING_RATE={data.spring_rate_Nm}
+            PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
+            BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}
+            BUMPSTOP_UP={data.bump_stop_up_distance}
+            BUMPSTOP_DN={data.bump_stop_down_distance}
+            PACKER_RANGE={data.total_movement_range}
+            DAMP_BUMP={data.damper_wheel_rate_stiffness_slow_compression}
+            DAMP_FAST={data.damper_wheel_rate_stiffness_fast_compression}
+            DAMP_FAST_BUMPTHRESHOLD={data.damper_wheel_threshold}
+            DAMP_REBOUND={data.damper_wheel_rate_stiffness_slow_rebound}
+            DAMP_FAST_REBOUND={data.damper_wheel_rate_stiffness_fast_rebound}
+            DAMP_FAST_REBOUNDTHRESHOLD={data.damper_wheel_rebound_threshold}
         """)
         heave_str = dedent(f"""
         [{position}]

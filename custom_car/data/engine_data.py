@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 from custom_car.writer import Writer
 
+
 class EngineData:
     def __init__(self):
         self.horsepower: float = 0.0
@@ -14,7 +15,13 @@ class EngineData:
         self.braking_torque_Nm: float = 0.0
         self.coast_linearity: int = 0
 
+
 def parse_engine_data(filename: Path) -> EngineData:
+    """
+    Reads the engine data from the specified file and returns an EngineData object.
+    :param filename: The file to read from.
+    :return: A data object containing the battery data.
+    """
     data = EngineData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -42,12 +49,22 @@ def parse_engine_data(filename: Path) -> EngineData:
     data.coast_linearity = 0
     return data
 
+
 def write_engine_data(data: EngineData, output_path: Path):
+    """
+    Writes the engine data into a file in the specified output folder.
+    :param data: The engine data object.
+    :param output_path: The path to the output folder.
+    """
     try:
         writer = Writer(output_path / 'engine.ini')
         writer.load()
-        writer.set_multiple_values('ENGINE_DATA', ['ALTITUDE_SENSITIVITY', 'INERTIA', 'LIMITER', 'LIMITER_HZ', 'MINIMUM',], [data.altitude_sensitivity, data.inertia, data.rev_limiter, data.rev_limiter_frequency, data.idle_rpm])
-        writer.set_multiple_values('COAST_REF', ['RPM', 'TORQUE', 'NON_LINEARITY'], [data.coast_rpm, data.braking_torque_Nm, data.coast_linearity])
+        writer.set_multiple_values('ENGINE_DATA',
+                                   ['ALTITUDE_SENSITIVITY', 'INERTIA', 'LIMITER', 'LIMITER_HZ', 'MINIMUM', ],
+                                   [data.altitude_sensitivity, data.inertia, data.rev_limiter,
+                                    data.rev_limiter_frequency, data.idle_rpm])
+        writer.set_multiple_values('COAST_REF', ['RPM', 'TORQUE', 'NON_LINEARITY'],
+                                   [data.coast_rpm, data.braking_torque_Nm, data.coast_linearity])
         writer.save()
     except FileNotFoundError:
         print("engine.ini does not exist and could not be written to")

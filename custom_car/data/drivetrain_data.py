@@ -4,6 +4,7 @@ from textwrap import dedent
 
 from custom_car.writer import Writer
 
+
 class DrivetrainData:
     def __init__(self):
         self.drive_type: str = ''
@@ -20,6 +21,11 @@ class DrivetrainData:
 
 
 def parse_drivetrain_data(filename: Path) -> DrivetrainData:
+    """
+    Reads the drivetrain data from the specified file and returns a DrivetrainData object.
+    :param filename: The file to read from.
+    :return: A data object containing the drivetrain data.
+    """
     data = DrivetrainData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -62,7 +68,13 @@ def parse_drivetrain_data(filename: Path) -> DrivetrainData:
                     pass
     return data
 
-def write_drivetrain_data(data: DrivetrainData, output_path: Path): # also needs to write in setup.ini
+
+def write_drivetrain_data(data: DrivetrainData, output_path: Path):  # also needs to write in setup.ini
+    """
+    Writes the provided drivetrain data into a file in the specified output folder.
+    :param data: The drivetrain data object.
+    :param output_path: The path to the output folder.
+    """
     try:
         writer = Writer(output_path / 'drivetrain.ini')
         writer.load()

@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 from custom_car.writer import Writer
 
+
 class ElectronicsData:
     def __init__(self):
         self.has_ABS: bool = False
@@ -27,7 +28,13 @@ class ElectronicsData:
         self.EDL_dead_zone_power: float = 0.0
         self.EDL_dead_zone_coast: float = 0.0
 
+
 def parse_electronics_data(filename: Path) -> ElectronicsData:
+    """
+    Reads the electronics data from the specified file and returns an ElectronicsData object.
+    :param filename: The file to read from.
+    :return: A data object containing the electronics data.
+    """
     data = ElectronicsData()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -92,15 +99,31 @@ def parse_electronics_data(filename: Path) -> ElectronicsData:
 
 
 def write_electronics_data(data: ElectronicsData, output_path: Path):
+    """
+    Writes the provided drivetrain data into a file in the specified output folder.
+    :param data: The drivetrain data object.
+    :param output_path: The path to the output folder.
+    """
     try:
         writer = Writer(output_path / 'electronics.ini')
         writer.load()
         if data.has_ABS:
-            writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'], [data.ABS_slip_ratio_limit, data.ABS_present, data.ABS_active, data.ABS_pulse_frequency_Hz])
+            writer.set_multiple_values('ABS', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ'],
+                                       [data.ABS_slip_ratio_limit, data.ABS_present, data.ABS_active,
+                                        data.ABS_pulse_frequency_Hz])
         if data.has_TC:
-            writer.set_multiple_values('TRACTION_CONTROL', ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ', 'MIN_SPEED_KMH'], [data.TC_slip_ratio_limit, data.TC_present, data.TC_active, data.TC_pulse_frequency_Hz, data.TC_min_speed_kmh])
+            writer.set_multiple_values('TRACTION_CONTROL',
+                                       ['SLIP_RATIO_LIMIT', 'PRESENT', 'ACTIVE', 'RATE_HZ', 'MIN_SPEED_KMH'],
+                                       [data.TC_slip_ratio_limit, data.TC_present, data.TC_active,
+                                        data.TC_pulse_frequency_Hz, data.TC_min_speed_kmh])
         if data.has_EDL:
-            writer.set_multiple_values('EDL', ['PRESENT', 'ACTIVE', 'MAX_SPIN_POWER', 'MAX_SPIN_COAST', 'BRAKE_TORQUE_POWER', 'BRAKE_TORQUE_COAST', 'DEAD_ZONE_POWER', 'DEAD_ZONE_COAST'], [data.EDL_present, data.EDL_active, data.EDL_max_brake_torque_power, data.EDL_max_brake_torque_coast, data.EDL_brake_torque_power, data.EDL_brake_torque_coast, data.EDL_dead_zone_power, data.EDL_dead_zone_coast])
+            writer.set_multiple_values('EDL',
+                                       ['PRESENT', 'ACTIVE', 'MAX_SPIN_POWER', 'MAX_SPIN_COAST', 'BRAKE_TORQUE_POWER',
+                                        'BRAKE_TORQUE_COAST', 'DEAD_ZONE_POWER', 'DEAD_ZONE_COAST'],
+                                       [data.EDL_present, data.EDL_active, data.EDL_max_brake_torque_power,
+                                        data.EDL_max_brake_torque_coast, data.EDL_brake_torque_power,
+                                        data.EDL_brake_torque_coast, data.EDL_dead_zone_power,
+                                        data.EDL_dead_zone_coast])
         writer.save()
     except FileNotFoundError:
         print("electronics.ini does not exist and could not be written to")

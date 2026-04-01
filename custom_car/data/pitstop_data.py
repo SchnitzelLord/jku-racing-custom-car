@@ -9,6 +9,11 @@ class Pitstop:
         self.battery_charge_time_sec: float = 0.02
 
 def parse_pitstop_data(filename: Path) -> Pitstop:
+    """
+    Reads the data from the specified file and returns a Pitstop object.
+    :param filename: The file to read from.
+    :return: A data object containing the pistop data.
+    """
     data = Pitstop()
     with open(filename) as csvfile:
         reader = csv.reader(csvfile)
@@ -26,6 +31,11 @@ def parse_pitstop_data(filename: Path) -> Pitstop:
 
 
 def write_pitstop_data(data: Pitstop, output_path: Path):
+    """
+    Writes the pitstop data to a file in the specified output folder.
+    :param data: The pitstop data to write.
+    :param output_path: The path to the output folder.
+    """
     if data.has_data:
         try:
             writer = Writer(output_path / 'car.ini')
