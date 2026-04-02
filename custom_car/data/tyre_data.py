@@ -55,6 +55,7 @@ class TyreData:
 def parse_tyre_data(filename: Path, cur_column: int) -> TyreData:
     """
     Reads the tyre data from the specified file and column and returns a TyreData object.
+
     :param filename: The file to read from.
     :param cur_column: The column of the file that contains data for this set of tyres.
     :return: A data object containing the tyre data.
@@ -157,6 +158,7 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData:
 def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
     """
     Writes the provided tyre data to a file in the specified output folder.
+
     :param data: The tyre data object.
     :param output_path: The path to the output folder.
     :param cur_tyre_idx: The index of the tyre in the internal tyres list of the CarData object.

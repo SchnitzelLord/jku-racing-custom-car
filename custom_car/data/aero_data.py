@@ -11,6 +11,7 @@ class AeroData:
 def parse_aero_data(filename: Path) -> AeroData:
     """
     Opens the specified file in the input directory and parses the data of each column as a separate wing.
+
     :param filename: The file to read from.
     :return: A data object containing a list of all the wings.
     """
@@ -28,6 +29,7 @@ def parse_aero_data(filename: Path) -> AeroData:
 def write_aero_data(data: AeroData, output_path: Path):  #also needs to write in setup.ini
     """
     Calls the write function for each wing in the specified data object.
+
     :param data: The aero data object containing all the wings.
     :param output_path: The path to the output folder
     """

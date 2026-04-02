@@ -2,6 +2,9 @@ from pathlib import Path
 
 
 class Writer:
+    """
+    A Writer that writes the given data into the corresponding .ini file.
+    """
     def __init__(self, path: Path):
         self.path = path
         self.temp_lines: list[str] = []

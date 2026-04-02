@@ -12,6 +12,9 @@ from shutil import copyfile
 from pathlib import Path
 
 class Parser:
+    """
+    A Parser that reads the csv files in the input directory.
+    """
 
     def __init__(self, input_str: Path = '../input', output_str: Path = '../../output/JKU_Car'):
         self.data: CarData = CarData()

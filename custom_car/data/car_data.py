@@ -35,6 +35,7 @@ class CarData:
     def parse_general_data(self, filename: Path):
         """
         Reads the car data from the specified file and save it in it's own car data.
+
         :param filename: The file to read from.
         """
         with open(filename) as csvfile:
@@ -66,6 +67,7 @@ class CarData:
     def parse_tyre_data(self, filename: Path):
         """
         Reads the tyre data from the specified file. Every two columns are one set of tyres. They are safed in an internal list.
+
         :param filename: The file to read from.
         """
         with open(filename) as csvfile:
@@ -79,6 +81,7 @@ class CarData:
     def write_car_data(self, output_path: Path, front_sus_data: OccData, rear_sus_data: OccData):
         """
         Calls the necessary write function for each part of the car.
+
         :param output_path: The data output folder of the car.
         :param front_sus_data: The points of the front suspension gathered through selection in the GUI.
         :param rear_sus_data: The points of the rear suspension gathered through selection in the GUI.
@@ -100,6 +103,7 @@ class CarData:
     def write_general_data(self, output_path: Path):
         """
         Writes the internally saved car data into a file in the specified output folder.
+
         :param output_path: The path to the output folder.
         """
         try:
@@ -119,6 +123,7 @@ class CarData:
     def write_collision_data(self, output_path: Path):
         """
         Creates a collider for the car and writes it's data into a file in the specified output folder.
+
         :param output_path: The path to the output folder.
         """
         try:

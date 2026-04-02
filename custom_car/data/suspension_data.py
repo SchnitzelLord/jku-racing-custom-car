@@ -21,6 +21,7 @@ class SuspensionData:
 def parse_suspension_data(filename: Path) -> SuspensionData:
     """
     Reads the suspension data from the specified file and returns a SuspensionData object. Expects three columns for front, rear and heave front to be present.
+
     :param filename: The file to read from.
     :return: A data object containing the suspension data.
     """
@@ -115,6 +116,7 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
 def write_suspension_data(data: SuspensionData, output_path: Path, front_data: OccData, back_data: OccData):
     """
     Writes the entire suspension data into a file in the specified output folder. First, it replaces some overarching values and then calls the necessary functions for front, rear and heave front.
+
     :param data: The suspension data object.
     :param output_path: The path to the output folder.
     :param front_data: The front suspension data that was gathered using selection in the GUI.
@@ -144,6 +146,7 @@ def get_suspension_type(in_type: str) -> str:
 def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccData):
     """
     Inserts the correct section for the current part of the suspension data into a file in the specified output folder.
+
     :param data: The suspension data object.
     :param output_path: The path to the output folder.
     :param position: The part of the suspension that is supposed to be written. Can be "FRONT", "REAR" or "HEAVE_FRONT".

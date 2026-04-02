@@ -29,14 +29,16 @@ class Viewer(QMainWindow):
         super().__init__()
 
         # Setup data
-        self.front_sus_data = OccData()
-        self.rear_sus_data = OccData()
-        self.isHub = False
-        self.isRod = False
-        self.isFront = True
+        self.front_sus_data: OccData = OccData()
+        self.rear_sus_data: OccData = OccData()
+        self.isHub: bool = False
+        self.isRod: bool = False
+        self.isFront: bool = True
         self.curHub: list[float] = [0, 0, 0]
         self.input = INPUT_DIR
         self.output = OUTPUT_DIR
+        self.message = []
+        self.message_idx: int = 0
 
         # Setup Qt window
         self.setWindowTitle("JKU AC Custom Car")
@@ -93,7 +95,7 @@ class Viewer(QMainWindow):
 
         # Setup Selection
         self.display.register_select_callback(self.on_select)
-        self.display.SetSelectionModeVertex()
+        self.display.SetSelectionModeFace()
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -137,32 +139,37 @@ class Viewer(QMainWindow):
         self.front_sus_data.isDWB = True
         self.isHub = True
         self.isFront = True
-        message = "Select Points of front left suspension in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
-        self.select_message.setText(message)
+        self.message = ["Please Select Hub Center", "Please Select Top Front Rod", "Please Select Top Rear Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
 
     def select_rear_DWB(self):
         self.rear_sus_data.isDWB = True
         self.isHub = True
         self.isFront = False
-        message = "Select Points of rear left suspension in this order: Hub Center, Top Front Rod, Top Rear Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
-        self.select_message.setText(message)
+        self.message = ["Please Select Hub Center", "Please Select Top Front Rod", "Please Select Top Rear Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
 
     def select_front_STRUT(self):
         self.isHub = True
         self.isFront = True
-        message = "Select Points of front left suspension in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
-        self.select_message.setText(message)
+        self.message = ["Please Select Hub Center", "Please Select Strut Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
 
     def select_rear_STRUT(self):
         self.isHub = True
         self.isFront = False
-        message = "Select Points of rear left suspension in this order: Hub Center, Strut Rod, Bottom Front Rod, Bottom Rear Rod, Steer Rod"
-        self.select_message.setText(message)
+        self.message = ["Please Select Hub Center", "Please Select Strut Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
 
     def save_selection(self):
         self.isHub = False
         self.isRod = False
         self.isFront = False
+        self.message_idx = 0
         self.select_message.setText("No Selection")
 
     def reset_data(self):
@@ -172,12 +179,15 @@ class Viewer(QMainWindow):
         self.isRod = False
         self.isFront = True
         self.curHub = [0, 0, 0]
-        self.select_message.setText("Reset Data")
+        self.message_idx = 0
+        self.select_message.setText("No Selection")
+
 
     def on_select(self, shapes, *kwargs):
         """
         If the viewer is in selection mode, the currently selected shape will be processed.
         The shape is turned into a list of vertices and the needed points will be extracted.
+
         :param shapes: The selected shape as a list of TopoDS_Shape.
         :param kwargs: Arguments passed through selection callback. These are not used.
         """
@@ -197,6 +207,8 @@ class Viewer(QMainWindow):
                     self.rear_sus_data.add_point(center.X(), center.Y(), center.Z())
                 self.isRod = True
                 self.isHub = False
+            self.select_message.setText(self.message[self.message_idx])
+            self.message_idx += 1
         elif self.isRod:
             for shape in shapes:
                 t = TopologyExplorer(shape)
@@ -212,6 +224,8 @@ class Viewer(QMainWindow):
                 else:
                     self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+            self.select_message.setText(self.message[self.message_idx])
+            self.message_idx += 1
 
     def select_input(self):
         """
@@ -237,6 +251,7 @@ class Viewer(QMainWindow):
 def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
     """
     Calculates the needed connection points for the suspension based off the selected shape in the GUI.
+
     :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
     :param hub_point: The wheel hub center point which is used as reference.
     :return: A list of the closest and farthest vertices in relation to the hub point, that will be used for the suspension. The first element is the closest and the second element is the farthest.
@@ -255,6 +270,12 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
         if cur_distance > max_distance:
             max_distance = cur_distance
             max_point = vertex.copy()
+    min_point[0] = min_point[0] / 1000
+    min_point[1] = min_point[1] / 1000
+    min_point[2] = min_point[2] / 1000
+    max_point[0] = max_point[0] / 1000
+    max_point[1] = max_point[1] / 1000
+    max_point[2] = max_point[2] / 1000
     point_list = [min_point, max_point]
     return point_list
 
@@ -262,6 +283,7 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
 def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
     """
     Calculates the center point of the selected shape in the GUI.
+
     :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
     :return: The center point that will be used as the 0,0,0 point of the suspension coordinate system as gp_Pnt.
     """

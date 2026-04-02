@@ -13,6 +13,7 @@ class BatteryData:
 def parse_battery_data(filename: Path) -> BatteryData:
     """
     Reads the battery data from the specified file and returns a BatteryData object.
+
     :param filename: The file to read from.
     :return: A data object containing the battery data.
     """
@@ -35,6 +36,7 @@ def parse_battery_data(filename: Path) -> BatteryData:
 def write_battery_data(data: BatteryData, output_path: Path):
     """
     Writes the provided battery data into a file in the the specified output folder.
+
     :param data: The battery data object.
     :param output_path: The path to the output folder.
     :return:

@@ -19,6 +19,7 @@ class EngineData:
 def parse_engine_data(filename: Path) -> EngineData:
     """
     Reads the engine data from the specified file and returns an EngineData object.
+
     :param filename: The file to read from.
     :return: A data object containing the battery data.
     """
@@ -53,6 +54,7 @@ def parse_engine_data(filename: Path) -> EngineData:
 def write_engine_data(data: EngineData, output_path: Path):
     """
     Writes the engine data into a file in the specified output folder.
+
     :param data: The engine data object.
     :param output_path: The path to the output folder.
     """

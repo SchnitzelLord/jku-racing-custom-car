@@ -32,6 +32,7 @@ class ElectronicsData:
 def parse_electronics_data(filename: Path) -> ElectronicsData:
     """
     Reads the electronics data from the specified file and returns an ElectronicsData object.
+
     :param filename: The file to read from.
     :return: A data object containing the electronics data.
     """
@@ -101,6 +102,7 @@ def parse_electronics_data(filename: Path) -> ElectronicsData:
 def write_electronics_data(data: ElectronicsData, output_path: Path):
     """
     Writes the provided drivetrain data into a file in the specified output folder.
+
     :param data: The drivetrain data object.
     :param output_path: The path to the output folder.
     """

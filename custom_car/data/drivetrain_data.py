@@ -23,6 +23,7 @@ class DrivetrainData:
 def parse_drivetrain_data(filename: Path) -> DrivetrainData:
     """
     Reads the drivetrain data from the specified file and returns a DrivetrainData object.
+
     :param filename: The file to read from.
     :return: A data object containing the drivetrain data.
     """
@@ -72,6 +73,7 @@ def parse_drivetrain_data(filename: Path) -> DrivetrainData:
 def write_drivetrain_data(data: DrivetrainData, output_path: Path):  # also needs to write in setup.ini
     """
     Writes the provided drivetrain data into a file in the specified output folder.
+
     :param data: The drivetrain data object.
     :param output_path: The path to the output folder.
     """

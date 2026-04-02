@@ -21,6 +21,7 @@ class Wing:
 def parse_wing_data(filename: Path, cur_column: int) -> Wing:
     """
     Reads the tyre data from the specified file and column and returns a Wing object.
+
     :param filename: The file to read from.
     :param cur_column: The column of the file that contains data for this wing.
     :return: A data object containing the tyre data.
@@ -57,6 +58,7 @@ def parse_wing_data(filename: Path, cur_column: int) -> Wing:
 def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_controller_idx: int) -> int:
     """
     Writes the provided wing data to a file in the specified output folder.
+
     :param data: The tyre data object.
     :param output_path: The path to the output folder.
     :param cur_wing_idx: The index of the current wing in the internal wing list of the AeroData object.

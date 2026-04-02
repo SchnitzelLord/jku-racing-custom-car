@@ -13,6 +13,7 @@ class BrakeData:
 def parse_brake_data(filename: Path) -> BrakeData:
     """
     Reads the brake data from the specified file and returns a BrakeData object.
+
     :param filename: The file to read from.
     :return: A data object containing the brake data.
     """
@@ -36,6 +37,7 @@ def parse_brake_data(filename: Path) -> BrakeData:
 def write_brake_data(data: BrakeData, output_path: Path):
     """
     Writes the provided brake data into a file in the specified output folder.
+
     :param data: The brake data object.
     :param output_path: The path to the output folder.
     """
