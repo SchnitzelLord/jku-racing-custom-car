@@ -35,7 +35,7 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                     data.wheelbase_meter = float(row[1])
                 case 'front_weight':
                     data.front_weight_distribution_percentage = float(row[1])
-                case 'ARB_stiffness_front':
+                case 'ARB_stiffness':
                     data.ARB_stiffness_front_Nm = float(row[1])
                     data.ARB_stiffness_back_Nm = float(row[2])
                 case 'cg_wheel_distance':

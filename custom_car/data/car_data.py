@@ -123,6 +123,7 @@ class CarData:
     def write_collision_data(self, output_path: Path):
         """
         Creates a collider for the car and writes it's data into a file in the specified output folder.
+        The collider is centered at 0,0,0 and has a size equivalent to the dimensions of the car.
 
         :param output_path: The path to the output folder.
         """

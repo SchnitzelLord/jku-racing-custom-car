@@ -17,7 +17,7 @@ class OccData:
 
     def add_point(self, x: float, y: float, z: float):
         """
-        Adds a point to the current list of selected points. The points have to be in the correct order.
+        Adds a point to the internal list of selected points.
 
         :param x: X-coordinate of the point.
         :param y: Y-coordinate of the point.
@@ -28,6 +28,7 @@ class OccData:
     def set_values(self, side: str):
         """
         Takes the points saved in the internal point list and assigns them to the correct variables.
+        The points are assumed to be selected and added in the correct order.
 
         :param side: Can be "front" or "rear", depending on which side of the suspension was selected.
         :return:
@@ -40,7 +41,6 @@ class OccData:
             for entry in self.point_list:
                 entry[0] -= x_zero
                 entry[0] = round(entry[0], 1)
-                print(entry[0])
                 entry[1] -= y_zero
                 entry[1] = round(entry[1], 1)
                 entry[2] -= z_zero

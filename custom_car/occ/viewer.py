@@ -3,10 +3,10 @@ import os
 import random
 from pathlib import Path
 from OCC.Display.backend import load_backend
-from PyQt5.QtGui import QIcon
 
 # Needs to be loaded before qtViewer3d can be imported
 load_backend("pyqt5")
+from PyQt5.QtGui import QIcon
 from OCC.Display.qtDisplay import qtViewer3d
 from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction, QLabel, QFileDialog
 from OCC.Core.BRep import BRep_Tool
@@ -95,7 +95,7 @@ class Viewer(QMainWindow):
 
         # Setup Selection
         self.display.register_select_callback(self.on_select)
-        self.display.SetSelectionModeFace()
+        self.display.SetSelectionModeFace() # Does not do anything since (for some reason) it always stays in shape selection mode
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -139,7 +139,7 @@ class Viewer(QMainWindow):
         self.front_sus_data.isDWB = True
         self.isHub = True
         self.isFront = True
-        self.message = ["Please Select Hub Center", "Please Select Top Front Rod", "Please Select Top Rear Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.message = ["Please Select Rim (Front Left)", "Please Select Top Front Rod (Front Left)", "Please Select Top Rear Rod (Front Left)", "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)", "Please Select Steer Rod (Front Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
 
@@ -147,21 +147,21 @@ class Viewer(QMainWindow):
         self.rear_sus_data.isDWB = True
         self.isHub = True
         self.isFront = False
-        self.message = ["Please Select Hub Center", "Please Select Top Front Rod", "Please Select Top Rear Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.message = ["Please Select Rim (Rear Left)", "Please Select Top Front Rod (Rear Left)", "Please Select Top Rear Rod (Rear Left)", "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)", "Please Select Steer Rod (Rear Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
 
     def select_front_STRUT(self):
         self.isHub = True
         self.isFront = True
-        self.message = ["Please Select Hub Center", "Please Select Strut Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.message = ["Please Select Rim (Front Left)", "Please Select Strut Rod (Front Left)", "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)", "Please Select Steer Rod (Front Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
 
     def select_rear_STRUT(self):
         self.isHub = True
         self.isFront = False
-        self.message = ["Please Select Hub Center", "Please Select Strut Rod", "Please Select Bottom Front Rod", "Please Select Bottom Rear Rod", "Please Select Steer Rod", "Please Save Selection"]
+        self.message = ["Please Select Rim (Rear Left)", "Please Select Strut Rod (Rear Left)", "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)", "Please Select Steer Rod (Rear Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
 
@@ -251,6 +251,7 @@ class Viewer(QMainWindow):
 def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
     """
     Calculates the needed connection points for the suspension based off the selected shape in the GUI.
+    It takes the closest and farthest points as the two attachment points and divides their coordinates by 1000 to go from *mm* to *m*.
 
     :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
     :param hub_point: The wheel hub center point which is used as reference.
@@ -283,6 +284,7 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
 def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
     """
     Calculates the center point of the selected shape in the GUI.
+    For ease of use and implementation, it averages out the the x, y and z coordinates of all vertices of the shape.
 
     :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
     :return: The center point that will be used as the 0,0,0 point of the suspension coordinate system as gp_Pnt.
