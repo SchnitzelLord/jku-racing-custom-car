@@ -4,7 +4,13 @@ from custom_car.writer import Writer
 
 
 class BrakeData:
+    """
+    A data class that stores all of the necessary brake data.
+    """
     def __init__(self):
+        """
+        Creates a new BrakeData object.
+        """
         self.max_torque: float = 0.0
         self.brake_toque_front_percentage: float = 0.0
         self.handbrake_torque_rear_percentage: float = 0.0

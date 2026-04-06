@@ -4,7 +4,13 @@ from custom_car.writer import Writer
 
 
 class EngineData:
+    """
+    A data class that stores all of the necessary engine data.
+    """
     def __init__(self):
+        """
+        Creates a new EngineData object.
+        """
         self.horsepower: float = 0.0
         self.altitude_sensitivity: float = 0.0
         self.inertia: float = 0.0

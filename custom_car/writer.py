@@ -6,6 +6,11 @@ class Writer:
     A Writer that writes the given data into the corresponding .ini file.
     """
     def __init__(self, path: Path):
+        """
+        Creates a new Writer object that writes to the file in the given path.
+
+        :param path: The path pointing to the file to be written to.
+        """
         self.path = path
         self.temp_lines: list[str] = []
 
@@ -29,6 +34,7 @@ class Writer:
     def set_value(self, section: str, key: str, value):
         """
         Searches for the specified section and key in that section. If it is found, the value is replaced.
+
         :param section: Section to look for in the file.
         :param key: Key to look for in the specified section.
         :param value: Value that should be inserted for the specified section and key.
@@ -49,6 +55,7 @@ class Writer:
     def insert_after_section(self, section: str, input_str: str):
         """
         Inserts the specified string after the last line of the given section.
+
         :param section: The section to insert after.
         :param input_str: The string to be inserted.
         """
@@ -63,6 +70,7 @@ class Writer:
     def append_at_end(self, input_str: str):
         """
         Appends the string at the end of the file.
+
         :param input_str: String to be appended.
         """
         self.temp_lines.append(input_str)

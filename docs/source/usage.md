@@ -20,5 +20,5 @@ To create a car for Assetto Corsa:
 4. Depending on the type of suspension and which suspension the camera is focused on, click either "Select Front DWB", "Select Rear DWB", "Select Front STRUT" or "Select Rear STRUT".
 5. Follow the instructions given on the bottom right part of the window. Note: When rotating, sometimes a random point will be selected. That is why it is important to have everything that needs to be selected in view beforehand. In case a point is accidentally selected, press "Reset Data". This will reset the both the front and rear selections.
 6. When asked to save the selection, press "Save (Current) Selection" in the action bar at the top.
-7. Repeat steps 3-6 for the opposite suspension. That means if you started with front, move on to rear and vice-versa.
+7. Repeat steps 3-6 for the opposite suspension. That means if you started with front, move on to rear and vice versa.
 8. Once everything has been selected, click "Export as AC Car". This will create a fully finished car folder into the output directory. The folder can now be directly inserted into cars directory of Assetto Corsa.

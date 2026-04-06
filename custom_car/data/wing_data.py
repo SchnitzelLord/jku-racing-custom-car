@@ -6,6 +6,9 @@ from custom_car.writer import Writer
 
 
 class Wing:
+    """
+    A data class that stores all of the necessary information about one wing.
+    """
     def __init__(self):
         self.name: str = ''
         self.length: float = 0.0
@@ -59,7 +62,7 @@ def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_c
     """
     Writes the provided wing data to a file in the specified output folder.
 
-    :param data: The tyre data object.
+    :param data: The wing data object.
     :param output_path: The path to the output folder.
     :param cur_wing_idx: The index of the current wing in the internal wing list of the AeroData object.
     :param cur_controller_idx: The index of the current controller that is synced over all wings.
@@ -133,6 +136,13 @@ def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_c
 
 
 def write_setup_wing_data(data: Wing, output_path: Path, cur_wing_idx: int):
+    """
+    Writes the provided data into setup.ini. This is necessary if the wings should be adjustable in-game.
+
+    :param data: The wing data object.
+    :param output_path: The path to the output folder.
+    :param cur_wing_idx: The index of the current wing in the internal wing list of the AeroData object.
+    """
     try:
         writer = Writer(output_path / "setup.ini")
         writer.load()

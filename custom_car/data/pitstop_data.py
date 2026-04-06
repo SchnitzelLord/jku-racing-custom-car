@@ -3,7 +3,13 @@ from pathlib import Path
 from custom_car.writer import Writer
 
 class Pitstop:
+    """
+    A data class that stores some timing values for pitstops, if needed.
+    """
     def __init__(self):
+        """
+        Creates a new Pitstop object with default values.
+        """
         self.has_data = False
         self.tire_change_time_sec: float = 2
         self.battery_charge_time_sec: float = 0.02

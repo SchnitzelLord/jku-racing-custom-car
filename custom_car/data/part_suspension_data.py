@@ -1,6 +1,12 @@
 
 class PartSuspensionData:
+    """
+    A data class that stores all of the necessary data for one part of the suspensions (i.e. Front, Rear or Heave Front).
+    """
     def __init__(self):
+        """
+        Creates a new PartSuspensionData object.
+        """
         self.type: str = ''
         self.cg_wheel_distance_meter: float = 0.0
         self.track_width_meter: float = 0.0

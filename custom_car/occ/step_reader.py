@@ -1,7 +1,6 @@
 from OCC.Core.TopoDS import TopoDS_Shape
 from OCC.Extend.DataExchange import read_step_file
 import os
-from pathlib import Path
 
 def read_step_files(input_path: str) -> list[TopoDS_Shape]:
     """

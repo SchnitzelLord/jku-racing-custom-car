@@ -5,7 +5,13 @@ from textwrap import dedent
 from custom_car.writer import Writer
 
 class TyreData:
+    """
+    A data class that stores all of the necessary data for one set of tyres (front or rear).
+    """
     def __init__(self):
+        """
+        Creates a new TyreData object.
+        """
         self.name: str = ''
         self.width: float = 0.0
         self.radius_tyre: float = 0.0

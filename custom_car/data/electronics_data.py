@@ -4,7 +4,13 @@ from custom_car.writer import Writer
 
 
 class ElectronicsData:
+    """
+    A data class that stores all of the necessary electronics data.
+    """
     def __init__(self):
+        """
+        Creates a new ElectronicsData object.
+        """
         self.has_ABS: bool = False
         self.ABS_present: int = 0
         self.ABS_slip_ratio_limit: float = 0.0

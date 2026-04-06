@@ -6,7 +6,13 @@ from custom_car.writer import Writer
 
 
 class DrivetrainData:
+    """
+    A data class that stores all of the necessary drivetrain data.
+    """
     def __init__(self):
+        """
+        Creates a new DrivetrainData object.
+        """
         self.drive_type: str = ''
         self.front_share: float = 0.0
         self.front_diff_power: float = 0.0

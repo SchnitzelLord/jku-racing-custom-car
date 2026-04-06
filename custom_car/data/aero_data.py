@@ -4,7 +4,13 @@ from pathlib import Path
 
 
 class AeroData:
+    """
+    A data class that stores all of the necessary aero data.
+    """
     def __init__(self):
+        """
+        Creates a new AeroData object.
+        """
         self.wings: list[Wing] = []
 
 

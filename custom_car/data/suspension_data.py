@@ -8,6 +8,9 @@ from custom_car.writer import Writer
 
 
 class SuspensionData:
+    """
+    A data class that stores all of the necessary suspension data.
+    """
     def __init__(self):
         self.wheelbase_meter: float = 0.0
         self.front_weight_distribution_percentage: float = 0.0
@@ -131,16 +134,6 @@ def write_suspension_data(data: SuspensionData, output_path: Path, front_data: O
     write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data)
     write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccData())
     write_part_suspension_data(data.back_suspension, output_path, 'REAR', back_data)
-
-
-def get_suspension_type(in_type: str) -> str:
-    match in_type:
-        case 'DWB' | 'wishbone' | 'double_wishbone':
-            return 'DWB'
-        case 'STRUT' | 'strut' | 'mcpherson' | 'McPherson' | 'mcpherson_strut':
-            return 'STRUT'
-        case _:
-            return 'DWB'
 
 
 def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccData):

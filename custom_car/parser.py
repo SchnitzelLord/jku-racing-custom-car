@@ -17,6 +17,12 @@ class Parser:
     """
 
     def __init__(self, input_str: Path = '../input', output_str: Path = '../../output/JKU_Car'):
+        """
+        Creates a new Parser object with the given input and output path. If none are given, the standard paths are used.
+
+        :param input_str: The path to the input directory.
+        :param output_str: The path to the output car directory.
+        """
         self.data: CarData = CarData()
         self.input = input_str
         self.output = output_str
@@ -25,7 +31,8 @@ class Parser:
         """
         Searches through the parser's input directory and calls the corresponding parse function for each file it finds.
         It also copies all .lut files into the output directory.
-        :return:
+
+        :return: A data object that includes all of the parsed car data.
         """
         self.data = CarData()
         for file in os.scandir(self.input):

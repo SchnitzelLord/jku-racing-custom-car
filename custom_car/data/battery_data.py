@@ -2,9 +2,15 @@ import csv
 from pathlib import Path
 from custom_car.writer import Writer
 
-
+# possible unnecessary if script is used
 class BatteryData:
+    """
+    A data class that stores all of the necessary battery data.
+    """
     def __init__(self):
+        """
+        Creates a new BatteryData object.
+        """
         self.capacity: float = 0.0
         self.starting_charge: float = 0.0
         self.consumption: float = 0.0  # TODO: clear up what values are being used

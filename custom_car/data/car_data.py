@@ -14,7 +14,13 @@ from pathlib import Path
 
 
 class CarData:
+    """
+    A data class that combines all of the necessary car data.
+    """
     def __init__(self):
+        """
+        Creates a new CarData object.
+        """
         self.mass_kg: float = 0.0
         self.dimensions: list[float] = []
         self.inertia: list[float] = []

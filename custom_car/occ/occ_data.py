@@ -1,6 +1,12 @@
 
 class OccData:
+    """
+    A data class that stores all of the suspension data gained through selection in the GUI.
+    """
     def __init__(self):
+        """
+        Creates a new OccData object.
+        """
         self.isDWB = False
         self.point_list: list[list[float]] = []
         self.WB_top_front: list[float] = [0.0, 0.0, 0.0]
@@ -31,7 +37,6 @@ class OccData:
         The points are assumed to be selected and added in the correct order.
 
         :param side: Can be "front" or "rear", depending on which side of the suspension was selected.
-        :return:
         """
 
         try:
