@@ -45,11 +45,11 @@ class OccSusData:
             z_zero = self.point_list[0][2] / 1000
             for entry in self.point_list:
                 entry[0] -= x_zero
-                entry[0] = round(entry[0], 1)
+                entry[0] = round(entry[0], 3)
                 entry[1] -= y_zero
-                entry[1] = round(entry[1], 1)
+                entry[1] = round(entry[1], 3)
                 entry[2] -= z_zero
-                entry[2] = round(entry[2], 1)
+                entry[2] = round(entry[2], 3)
             if self.isDWB:
                 self.WB_tyre_top = self.point_list[1]
                 self.WB_top_front = self.point_list[2]

@@ -312,7 +312,6 @@ class Viewer(QMainWindow):
                 p = BRep_Tool.Pnt(vertex)
                 vertices_coord.append([p.X(), p.Y(), p.Z()])
             center = get_center_point(vertices_coord)
-            print(f"{center.X()}, {center.Y()}, {center.Z()}")
             if self.isFrontWing:
                 self.wing_positions.front_wing.append(center.X())
                 self.wing_positions.front_wing.append(center.Y())
