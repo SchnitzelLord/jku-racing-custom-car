@@ -40,7 +40,7 @@ def parse_drivetrain_data(filename: Path) -> DrivetrainData:
         for row in reader:
             match row[0]:
                 case 'type':
-                    data.drive_type = row[0]
+                    data.drive_type = row[1]
                 case 'front_share':
                     if data.drive_type == 'AWD':
                         data.front_share = float(row[1])

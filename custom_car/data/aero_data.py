@@ -2,6 +2,8 @@ from custom_car.data.wing_data import parse_wing_data, write_aero_wing_data, Win
 import csv
 from pathlib import Path
 
+from custom_car.occ.wing_pos_data import OccWingData
+
 
 class AeroData:
     """
@@ -32,13 +34,16 @@ def parse_aero_data(filename: Path) -> AeroData:
     return data
 
 
-def write_aero_data(data: AeroData, output_path: Path):  #also needs to write in setup.ini
+def write_aero_data(data: AeroData, output_path: Path, wing_positions: OccWingData):  #also needs to write in setup.ini
     """
     Calls the write function for each wing in the specified data object.
 
     :param data: The aero data object containing all the wings.
     :param output_path: The path to the output folder
     """
+    data.wings[0].position = wing_positions.front_wing
+    data.wings[1].position = wing_positions.body_wing
+    data.wings[2].position = wing_positions.rear_wing
     cur_controller_idx = 0
     for i in range(len(data.wings)):
         cur_controller_idx = write_aero_wing_data(data.wings[i], output_path, i, cur_controller_idx)

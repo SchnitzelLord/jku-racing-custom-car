@@ -3,7 +3,7 @@ from pathlib import Path
 from textwrap import dedent
 
 from custom_car.data.part_suspension_data import PartSuspensionData
-from custom_car.occ.occ_data import OccData
+from custom_car.occ.occ_data import OccSusData
 from custom_car.writer import Writer
 
 
@@ -116,7 +116,7 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
     return data
 
 
-def write_suspension_data(data: SuspensionData, output_path: Path, front_data: OccData, back_data: OccData):
+def write_suspension_data(data: SuspensionData, output_path: Path, front_data: OccSusData, back_data: OccSusData):
     """
     Writes the entire suspension data into a file in the specified output folder. First, it replaces some overarching values and then calls the necessary functions for front, rear and heave front.
 
@@ -132,11 +132,11 @@ def write_suspension_data(data: SuspensionData, output_path: Path, front_data: O
     writer.set_multiple_values('ARB', ['FRONT', 'REAR'], [data.ARB_stiffness_front_Nm, data.ARB_stiffness_back_Nm])
     writer.save()
     write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data)
-    write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccData())
+    write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccSusData())
     write_part_suspension_data(data.back_suspension, output_path, 'REAR', back_data)
 
 
-def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccData):
+def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccSusData):
     """
     Inserts the correct section for the current part of the suspension data into a file in the specified output folder.
 

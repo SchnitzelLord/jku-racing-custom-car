@@ -7,7 +7,8 @@ from custom_car.data.engine_data import EngineData, write_engine_data
 from custom_car.data.pitstop_data import Pitstop, write_pitstop_data
 from custom_car.data.suspension_data import SuspensionData, write_suspension_data
 from custom_car.data.tyre_data import TyreData, write_tyre_data, parse_tyre_data
-from custom_car.occ.occ_data import OccData
+from custom_car.occ.occ_data import OccSusData
+from custom_car.occ.wing_pos_data import OccWingData
 from custom_car.writer import Writer
 import csv
 from pathlib import Path
@@ -84,7 +85,7 @@ class CarData:
                 if i != 0:
                     self.tyres.append(parse_tyre_data(filename, i))
 
-    def write_car_data(self, output_path: Path, front_sus_data: OccData, rear_sus_data: OccData):
+    def write_car_data(self, output_path: Path, front_sus_data: OccSusData, rear_sus_data: OccSusData, wing_positions: OccWingData):
         """
         Calls the necessary write function for each part of the car.
 
@@ -95,7 +96,7 @@ class CarData:
         data_path = output_path / "data"
         self.write_general_data(data_path)
         self.write_collision_data(data_path)
-        write_aero_data(self.aero_data, data_path)
+        write_aero_data(self.aero_data, data_path, wing_positions)
         write_battery_data(self.battery_data, data_path)
         write_brake_data(self.brake_data, data_path)
         write_drivetrain_data(self.drivetrain_data, data_path)

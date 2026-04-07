@@ -2,11 +2,11 @@ Name,Value
 type,AWD
 front_share,30
 front_diff_power,0.2
-front_diff_coast,0.02
+front_diff_coast,0.15
 front_diff_preload,0
-centre_diff_pwoer,0.15
-centre_diff_coas,0.5
+centre_diff_power,0.2
+centre_diff_coas,0.15
 centre_diff_preload,0
-rear_diff_power,0.35
-rear_diff_coast,0.25
+rear_diff_power,0.2
+rear_diff_coast,0.15
 rear_diff_preload,0

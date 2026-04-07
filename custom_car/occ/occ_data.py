@@ -1,5 +1,5 @@
 
-class OccData:
+class OccSusData:
     """
     A data class that stores all of the suspension data gained through selection in the GUI.
     """

@@ -13,7 +13,7 @@ class Wing:
         self.name: str = ''
         self.length: float = 0.0
         self.width: float = 0.0
-        self.positon: list[float] = []  # need to read position
+        self.position: list[float] = []  # need to read position
         self.starting_angle_degrees: float = 0.0
         self.is_movable: bool = False
         self.combinator_mode: str = ''
@@ -77,7 +77,7 @@ def write_aero_wing_data(data: Wing, output_path: Path, cur_wing_idx: int, cur_c
         NAME={data.name}
         CHORD={data.length}
         SPAN={data.width}
-        POSITION={','.join(map(str, data.positon))}
+        POSITION={','.join(map(str, data.position))}
         LUT_AOA_CL=wing_{data.name}_AOA_CL.lut
         LUT_GH_CL=height_{data.name}_GH_CL.lut							
         CL_GAIN=1.0
