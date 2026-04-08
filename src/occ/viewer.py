@@ -1,0 +1,400 @@
+import math
+import os
+import random
+from pathlib import Path
+from OCC.Display.backend import load_backend
+
+from src.occ.wing_pos_data import OccWingData
+
+# Needs to be loaded before qtViewer3d can be imported
+load_backend("pyqt5")
+from PyQt5.QtGui import QIcon
+from OCC.Display.qtDisplay import qtViewer3d
+from PyQt5.QtWidgets import QMainWindow, QToolBar, QAction, QLabel, QFileDialog
+from OCC.Core.BRep import BRep_Tool
+from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
+from OCC.Core.gp import gp_Pnt
+from OCC.Extend.TopologyUtils import TopologyExplorer
+
+from src.occ.step_reader import read_step_files
+from src.parser import Parser
+from src.template_copier import Template
+from src.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR, ROOT_DIR
+from src.occ.occ_data import OccSusData
+
+
+class Viewer(QMainWindow):
+    def __init__(self):
+        """
+        Initializes the main qt-window and the OCC-Viewer and returns a viewer object.
+        """
+        super().__init__()
+
+        # Setup data
+        self.front_sus_data: OccSusData = OccSusData()
+        self.rear_sus_data: OccSusData = OccSusData()
+        self.wing_positions: OccWingData = OccWingData()
+        self.isHub: bool = False
+        self.isRod: bool = False
+        self.isFront: bool = True
+        self.isFrontWing: bool = False
+        self.isBodyWing: bool = False
+        self.isRearWing: bool = False
+        self.curHub: list[float] = [0, 0, 0]
+        self.input = INPUT_DIR
+        self.output = OUTPUT_DIR
+        self.message = []
+        self.message_idx: int = 0
+
+        # Setup Qt window
+        self.setWindowTitle("JKU AC Custom Car")
+        self.setWindowIcon(QIcon(os.path.join(ROOT_DIR, "src", "resources", "icon_alt.ico")))
+        self.resize(1280, 720)
+
+        # Setup Viewer
+        self.viewer = qtViewer3d(self)
+        self.setCentralWidget(self.viewer)
+        self.display = self.viewer._display
+
+        self.viewer.InitDriver()
+        # Setup Toolbar
+        toolbar = QToolBar("Import")  #
+        menubar = self.menuBar()
+        file_menu = menubar.addMenu("&File")
+        dwb_selection_menu = menubar.addMenu("&DWB Selection")
+        strut_selection_menu = menubar.addMenu("&STRUT Selection")
+        wing_selection_menu = menubar.addMenu("&Wing Selection")
+        export_menu = menubar.addMenu("&Export")
+        self.addToolBar(toolbar)
+
+        select_input_button = QAction("Select Input Directory", self)
+        select_input_button.triggered.connect(self.select_input)
+        file_menu.addAction(select_input_button)
+        select_output_button = QAction("Select Output Directory", self)
+        select_output_button.triggered.connect(self.select_output)
+        file_menu.addAction(select_output_button)
+        file_menu.addSeparator()
+        step_import_button = QAction("Import STEP Files", self)
+        step_import_button.triggered.connect(self.import_step)
+        file_menu.addAction(step_import_button)
+        front_dwb_button = QAction("Select Front DWB", self)
+        front_dwb_button.triggered.connect(self.select_front_DWB)
+        dwb_selection_menu.addAction(front_dwb_button)
+        rear_dwb_button = QAction("Select Rear DWB", self)
+        rear_dwb_button.triggered.connect(self.select_rear_DWB)
+        dwb_selection_menu.addAction(rear_dwb_button)
+        front_strut_button = QAction("Select Front Strut", self)
+        front_strut_button.triggered.connect(self.select_front_STRUT)
+        strut_selection_menu.addAction(front_strut_button)
+        rear_strut_button = QAction("Select Rear DWB", self)
+        rear_strut_button.triggered.connect(self.select_rear_STRUT)
+        strut_selection_menu.addAction(rear_strut_button)
+        front_wing_button = QAction("Select Front Wing", self)
+        front_wing_button.triggered.connect(self.select_front_wing)
+        wing_selection_menu.addAction(front_wing_button)
+        body_wing_button = QAction("Select Body Wing", self)
+        body_wing_button.triggered.connect(self.select_body_wing)
+        wing_selection_menu.addAction(body_wing_button)
+        rear_wing_button = QAction("Select Rear Wing", self)
+        rear_wing_button.triggered.connect(self.select_rear_wing)
+        wing_selection_menu.addAction(rear_wing_button)
+        save_selection_button = QAction("Save (Current) Selection", self)
+        save_selection_button.triggered.connect(self.save_selection)
+        toolbar.addAction(save_selection_button)
+        reset_button = QAction("Reset Selection", self)
+        reset_button.triggered.connect(self.reset_data)
+        toolbar.addAction(reset_button)
+        export_button = QAction("Export as AC Car", self)
+        export_button.triggered.connect(self.process_data)
+        export_menu.addAction(export_button)
+
+        # Setup status bar
+        self.status_bar = self.statusBar()
+        self.select_message = QLabel("No Selection")
+        self.status_bar.addPermanentWidget(self.select_message)
+
+        # Setup Selection
+        #self.display.register_select_callback(self.on_select_susp)
+        self.display.SetSelectionModeFace()  # Does not do anything since (for some reason) it always stays in shape selection mode
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.viewer.InitDriver()
+        self.display.View.MustBeResized()
+
+    # Takes the selected data and csv files and converts them to the AC car
+    def process_data(self):
+        """
+        Copies the template files into the output folder.
+        Afterwards it takes the data from the input folder and the points selected in the GUI and replaces the template values.
+        """
+        template = Template(TEMPLATE_DIR, self.output)
+        template.copy_car_template_to_output()
+        parser = Parser(self.input, template.output)
+        data = parser.parse_car_data()
+        self.front_sus_data.set_values("front")
+        self.rear_sus_data.set_values("rear")
+        self.wing_positions.set_values()
+        data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data, self.wing_positions)
+
+    def import_step(self):
+        """
+        Calls read_step_files() from step_reader.py and then displays each shape separately in a randomly selected color.
+        """
+        loading_widget = QLabel("Loading Files")
+        self.status_bar.addWidget(loading_widget)
+        files = read_step_files(os.path.join(INPUT_DIR, "step"))
+        self.display.EraseAll()
+        # Splits each object up into separate shapes to make selection easier
+        for file in files:
+            t = TopologyExplorer(file)
+            for solid in t.solids():
+                color = Quantity_Color(random.random(), random.random(), random.random(), Quantity_TOC_RGB)
+                self.display.DisplayColoredShape(solid, color)
+        self.display.FitAll()
+        self.display.Repaint()
+        self.status_bar.removeWidget(loading_widget)
+        self.status_bar.showMessage("Loaded all STEP files", 4000)
+
+    def select_front_DWB(self):
+        self.front_sus_data.isDWB = True
+        self.isHub = True
+        self.isFront = True
+        self.message = ["Please Select Rim (Front Left)", "Please Select Top Front Rod (Front Left)",
+                        "Please Select Top Rear Rod (Front Left)", "Please Select Bottom Front Rod (Front Left)",
+                        "Please Select Bottom Rear Rod (Front Left)", "Please Select Steer Rod (Front Left)",
+                        "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_susp)
+
+    def select_rear_DWB(self):
+        self.rear_sus_data.isDWB = True
+        self.isHub = True
+        self.isFront = False
+        self.message = ["Please Select Rim (Rear Left)", "Please Select Top Front Rod (Rear Left)",
+                        "Please Select Top Rear Rod (Rear Left)", "Please Select Bottom Front Rod (Rear Left)",
+                        "Please Select Bottom Rear Rod (Rear Left)", "Please Select Steer Rod (Rear Left)",
+                        "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_susp)
+
+    def select_front_STRUT(self):
+        self.isHub = True
+        self.isFront = True
+        self.message = ["Please Select Rim (Front Left)", "Please Select Strut Rod (Front Left)",
+                        "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)",
+                        "Please Select Steer Rod (Front Left)", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_susp)
+
+    def select_rear_STRUT(self):
+        self.isHub = True
+        self.isFront = False
+        self.message = ["Please Select Rim (Rear Left)", "Please Select Strut Rod (Rear Left)",
+                        "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)",
+                        "Please Select Steer Rod (Rear Left)", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_susp)
+
+    def select_front_wing(self):
+        self.isFrontWing = True
+        self.message = ["Please Select Front Wing", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_wing)
+
+    def select_body_wing(self):
+        self.isBodyWing = True
+        self.message = ["Please Select Body Wing", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_wing)
+
+    def select_rear_wing(self):
+        self.isRearWing = True
+        self.message = ["Please Select Rear Wing", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_wing)
+
+    def save_selection(self):
+        self.isHub = False
+        self.isRod = False
+        self.isFront = False
+        self.message_idx = 0
+        self.select_message.setText("No Selection")
+        if self.isFrontWing or self.isBodyWing or self.isRearWing:
+            self.display.unregister_callback(self.on_select_wing)
+        else:
+            self.display.unregister_callback(self.on_select_susp)
+        self.isFrontWing = False
+        self.isBodyWing = False
+        self.isRearWing = False
+
+    def reset_data(self):
+        self.front_sus_data = OccSusData()
+        self.rear_sus_data = OccSusData()
+        self.isHub = False
+        self.isRod = False
+        self.isFront = True
+        self.curHub = [0, 0, 0]
+        self.message_idx = 0
+        self.select_message.setText("No Selection")
+        if self.isFrontWing or self.isBodyWing or self.isRearWing:
+            self.display.unregister_callback(self.on_select_wing)
+        else:
+            self.display.unregister_callback(self.on_select_susp)
+        self.isFrontWing = False
+        self.isBodyWing = False
+        self.isRearWing = False
+
+    def on_select_susp(self, shapes, *kwargs):
+        """
+        If the viewer is in selection mode, the currently selected shape will be processed.
+        The shape is turned into a list of vertices and the needed points will be extracted.
+
+        :param shapes: The selected shape as a list of TopoDS_Shape.
+        :param kwargs: Arguments passed through selection callback. These are not used.
+        """
+        if self.isHub:
+            for shape in shapes:
+                t = TopologyExplorer(shape)
+                vertices_shapes = t.vertices()
+                vertices_coord = []
+                for vertex in vertices_shapes:
+                    p = BRep_Tool.Pnt(vertex)
+                    vertices_coord.append([p.X(), p.Y(), p.Z()])
+                center = get_center_point(vertices_coord)
+                self.curHub = [center.X(), center.Y(), center.Z()]
+                if self.isFront:
+                    self.front_sus_data.add_point(center.X(), center.Y(), center.Z())
+                else:
+                    self.rear_sus_data.add_point(center.X(), center.Y(), center.Z())
+                self.isRod = True
+                self.isHub = False
+            self.select_message.setText(self.message[self.message_idx])
+            self.message_idx += 1
+        elif self.isRod:
+            for shape in shapes:
+                t = TopologyExplorer(shape)
+                vertices_shapes = t.vertices()
+                vertices_coord = []
+                for vertex in vertices_shapes:
+                    p = BRep_Tool.Pnt(vertex)
+                    vertices_coord.append([p.X(), p.Y(), p.Z()])
+                points = get_points(vertices_coord, self.curHub)
+                if self.isFront:
+                    self.front_sus_data.add_point(points[0][0], points[0][1], points[0][2])
+                    self.front_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+                else:
+                    self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
+                    self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+            self.select_message.setText(self.message[self.message_idx])
+            self.message_idx += 1
+
+    def on_select_wing(self, shapes, *kwargs):
+        """
+        If the viewer is in selection mode, the currently selected shape will be processed.
+        The shape is turned into a list of vertices and the needed points will be extracted.
+
+        :param shapes: The selected shape as a list of TopoDS_Shape.
+        :param kwargs: Arguments passed through selection callback. These are not used.
+        """
+        for shape in shapes:
+            t = TopologyExplorer(shape)
+            vertices_shapes = t.vertices()
+            vertices_coord = []
+            for vertex in vertices_shapes:
+                p = BRep_Tool.Pnt(vertex)
+                vertices_coord.append([p.X(), p.Y(), p.Z()])
+            center = get_center_point(vertices_coord)
+            if self.isFrontWing:
+                self.wing_positions.front_wing.append(center.X())
+                self.wing_positions.front_wing.append(center.Y())
+                self.wing_positions.front_wing.append(center.Z())
+            elif self.isBodyWing:
+                self.wing_positions.body_wing.append(center.X())
+                self.wing_positions.body_wing.append(center.Y())
+                self.wing_positions.body_wing.append(center.Z())
+            elif self.isRearWing:
+                self.wing_positions.rear_wing.append(center.X())
+                self.wing_positions.rear_wing.append(center.Y())
+                self.wing_positions.rear_wing.append(center.Z())
+            self.select_message.setText(self.message[self.message_idx])
+            self.message_idx += 1
+
+    def select_input(self):
+        """
+        Opens a dialog window where the user can select an input directory. Overwrites the standard input path.
+        """
+        dialog = QFileDialog(self)
+        dialog.setFileMode(QFileDialog.Directory)
+        if dialog.exec_():
+            file_names = dialog.selectedFiles()
+            self.input = Path(file_names[0])
+
+    def select_output(self):
+        """
+        Opens a dialog window where the user can select an output directory. Overwrites the standard output path.
+        """
+        dialog = QFileDialog(self)
+        dialog.setFileMode(QFileDialog.Directory)
+        if dialog.exec_():
+            file_names = dialog.selectedFiles()
+            self.output = Path(file_names[0])
+
+
+def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
+    """
+    Calculates the needed connection points for the suspension based off the selected shape in the GUI.
+    It takes the closest and farthest points as the two attachment points and divides their coordinates by 1000 to go from *mm* to *m*.
+
+    :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
+    :param hub_point: The wheel hub center point which is used as reference.
+    :return: A list of the closest and farthest vertices in relation to the hub point, that will be used for the suspension. The first element is the closest and the second element is the farthest.
+    """
+    min_point: list[float] = []
+    min_distance: float = 1000000000
+    max_point: list[float] = []
+    max_distance: float = 0
+    for vertex in vertices:
+        cur_vector = [vertex[0] - hub_point[0], vertex[1] - hub_point[1], vertex[2] - hub_point[2]]
+        cur_distance = math.sqrt(
+            math.pow(cur_vector[0], 2) + math.pow(cur_vector[1], 2) + math.pow(cur_vector[2], 2))
+        if cur_distance < min_distance:
+            min_distance = cur_distance
+            min_point = vertex.copy()
+        if cur_distance > max_distance:
+            max_distance = cur_distance
+            max_point = vertex.copy()
+    min_point[0] = min_point[0] / 1000
+    min_point[1] = min_point[1] / 1000
+    min_point[2] = min_point[2] / 1000
+    max_point[0] = max_point[0] / 1000
+    max_point[1] = max_point[1] / 1000
+    max_point[2] = max_point[2] / 1000
+    point_list = [min_point, max_point]
+    return point_list
+
+
+def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
+    """
+    Calculates the center point of the selected shape in the GUI.
+    For ease of use and implementation, it averages out the the x, y and z coordinates of all vertices of the shape.
+
+    :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
+    :return: The center point of the given shape.
+    """
+    total_x = 0
+    total_y = 0
+    total_z = 0
+    length = len(vertices)
+    for vertex in vertices:
+        total_x += vertex[0]
+        total_y += vertex[1]
+        total_z += vertex[2]
+    return gp_Pnt(total_x / length, total_y / length, total_z / length)
