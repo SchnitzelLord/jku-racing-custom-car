@@ -116,7 +116,7 @@ class CarData:
         try:
             writer = Writer(output_path / 'car.ini')
             writer.load()
-            writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, self.inertia])
+            writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, f"{self.dimensions[1]},{self.dimensions[2]},{self.dimensions[0]}"])
             writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'],
                                        [self.steer_lock_degrees, self.steer_ratio])
             writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'],

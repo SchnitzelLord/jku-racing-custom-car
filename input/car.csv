@@ -1,8 +1,8 @@
 Name,Value
-mass,500
+mass,775
 length,2
 width,1
-height,1.5
+height,1
 steer_lock,486
 steer_ratio,15.5
 pickup_front_height,-0.3

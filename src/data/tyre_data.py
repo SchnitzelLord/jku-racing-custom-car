@@ -205,7 +205,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
         DY1=-0.040
         DX0=1.6438
         DX1=-0.040
-        WEAR_CURVE={data.name}_{side.lower()}_tyre.lut		
+        WEAR_CURVE={data.name.lower()}_{side.lower()}_tyre.lut		
         SPEED_SENSITIVITY={data.speed_sensitivity}
         RELAXATION_LENGTH={data.relaxation_length}	
         ROLLING_RESISTANCE_0={data.rolling_resistance}
@@ -245,7 +245,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
         FRICTION_K={data.friction_temp_K}			
         ROLLING_K={data.rolling_resistance_temp_K}
         SURFACE_ROLLING_K={data.surface_rolling_temp_K}
-        PERFORMANCE_CURVE=tcurve_{data.name}.lut				
+        PERFORMANCE_CURVE=tcurve_{data.name.lower()}.lut				
         GRAIN_GAMMA={data.gamma_curve_slip}				
         GRAIN_GAIN={data.grain_gain}
         BLISTER_GAMMA={data.gamma_blistering_slip}
