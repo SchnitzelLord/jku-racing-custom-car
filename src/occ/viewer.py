@@ -34,12 +34,15 @@ class Viewer(QMainWindow):
         self.front_sus_data: OccSusData = OccSusData()
         self.rear_sus_data: OccSusData = OccSusData()
         self.wing_positions: OccWingData = OccWingData()
+        # booleans that describe the current selection state
+        self.isSelecting = False
         self.isHub: bool = False
         self.isRod: bool = False
         self.isFront: bool = True
         self.isFrontWing: bool = False
         self.isBodyWing: bool = False
         self.isRearWing: bool = False
+
         self.curHub: list[float] = [0, 0, 0]
         self.input = INPUT_DIR
         self.output = OUTPUT_DIR
@@ -157,6 +160,7 @@ class Viewer(QMainWindow):
         self.status_bar.showMessage("Loaded all STEP files", 4000)
 
     def select_front_DWB(self):
+        self.isSelecting = True
         self.front_sus_data.isDWB = True
         self.isHub = True
         self.isFront = True
@@ -169,6 +173,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_DWB(self):
+        self.isSelecting = True
         self.rear_sus_data.isDWB = True
         self.isHub = True
         self.isFront = False
@@ -181,6 +186,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_front_STRUT(self):
+        self.isSelecting = True
         self.isHub = True
         self.isFront = True
         self.message = ["Please Select Rim (Front Left)", "Please Select Strut Rod (Front Left)",
@@ -191,6 +197,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_STRUT(self):
+        self.isSelecting = True
         self.isHub = True
         self.isFront = False
         self.message = ["Please Select Rim (Rear Left)", "Please Select Strut Rod (Rear Left)",
@@ -201,6 +208,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_front_wing(self):
+        self.isSelecting = True
         self.isFrontWing = True
         self.message = ["Please Select Front Wing", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -208,6 +216,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def select_body_wing(self):
+        self.isSelecting = True
         self.isBodyWing = True
         self.message = ["Please Select Body Wing", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -215,6 +224,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def select_rear_wing(self):
+        self.isSelecting = True
         self.isRearWing = True
         self.message = ["Please Select Rear Wing", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -222,32 +232,36 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def save_selection(self):
-        self.isHub = False
-        self.isRod = False
-        self.isFront = False
-        self.message_idx = 0
-        self.select_message.setText("No Selection")
-        if self.isFrontWing or self.isBodyWing or self.isRearWing:
-            self.display.unregister_callback(self.on_select_wing)
-        else:
-            self.display.unregister_callback(self.on_select_susp)
-        self.isFrontWing = False
-        self.isBodyWing = False
-        self.isRearWing = False
+        if self.isSelecting:
+            self.isHub = False
+            self.isRod = False
+            self.isFront = False
+            self.message_idx = 0
+            self.select_message.setText("No Selection")
+            if self.isFrontWing or self.isBodyWing or self.isRearWing:
+                self.display.unregister_callback(self.on_select_wing)
+            else:
+                self.display.unregister_callback(self.on_select_susp)
+            self.isFrontWing = False
+            self.isBodyWing = False
+            self.isRearWing = False
+            self.isSelecting = False
 
     def reset_data(self):
         self.front_sus_data = OccSusData()
         self.rear_sus_data = OccSusData()
-        self.isHub = False
-        self.isRod = False
-        self.isFront = True
         self.curHub = [0, 0, 0]
         self.message_idx = 0
         self.select_message.setText("No Selection")
-        if self.isFrontWing or self.isBodyWing or self.isRearWing:
-            self.display.unregister_callback(self.on_select_wing)
-        else:
-            self.display.unregister_callback(self.on_select_susp)
+        if self.isSelecting:
+            if self.isFrontWing or self.isBodyWing or self.isRearWing:
+                self.display.unregister_callback(self.on_select_wing)
+            else:
+                self.display.unregister_callback(self.on_select_susp)
+            self.isSelecting = False
+        self.isHub = False
+        self.isRod = False
+        self.isFront = True
         self.isFrontWing = False
         self.isBodyWing = False
         self.isRearWing = False
