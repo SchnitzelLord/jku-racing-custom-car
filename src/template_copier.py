@@ -16,7 +16,7 @@ class Template:
         :param output: The directory where the car folder should be copied to.
         """
         self.source = source
-        self.output = output / 'JKU_Car'
+        self.output = output / 'Mercury'
 
     def copy_car_template_to_output(self):
         """
