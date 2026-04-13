@@ -92,10 +92,10 @@ class CarData:
         :param output_path: The data output folder of the car.
         :param front_sus_data: The points of the front suspension gathered through selection in the GUI.
         :param rear_sus_data: The points of the rear suspension gathered through selection in the GUI.
+        :param wing_positions: The points of the wing positions gathered through selection in the GUI.
         """
         data_path = output_path / "data"
-        self.write_general_data(data_path)
-        self.write_collision_data(data_path)
+        self.write_general_data(data_path, front_sus_data)
         write_aero_data(self.aero_data, data_path, wing_positions)
         write_battery_data(self.battery_data, data_path)
         write_brake_data(self.brake_data, data_path)
@@ -107,18 +107,19 @@ class CarData:
         for tyre in self.tyres:
             write_tyre_data(tyre, data_path, self.tyres.index(tyre))
 
-    def write_general_data(self, output_path: Path):
+    def write_general_data(self, output_path: Path, front_sus_data: OccSusData):
         """
         Writes the internally saved car data into a file in the specified output folder.
 
         :param output_path: The path to the output folder.
+        :param front_sus_data: The points of the front suspension gathered through selection in the GUI. Used for the linear steer rod ratio.
         """
         try:
             writer = Writer(output_path / 'car.ini')
             writer.load()
             writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, f"{self.dimensions[1]},{self.dimensions[2]},{self.dimensions[0]}"])
-            writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO'],
-                                       [self.steer_lock_degrees, self.steer_ratio])
+            writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO', 'LINEAR_STEER_ROD_RATIO'],
+                                       [self.steer_lock_degrees, self.steer_ratio, round(front_sus_data.linear_steer_ratio, 5)])
             writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'],
                                        [self.pickup_front_height, self.pickup_rear_height])
             writer.save()
@@ -131,6 +132,7 @@ class CarData:
         """
         Creates a collider for the car and writes it's data into a file in the specified output folder.
         The collider is centered at 0,0,0 and has a size equivalent to the dimensions of the car.
+        Deprecated, do not use.
 
         :param output_path: The path to the output folder.
         """

@@ -1,3 +1,6 @@
+from src.occ.steer_calculator import compute_steer_ratio
+import numpy as np
+
 
 class OccSusData:
     """
@@ -19,6 +22,7 @@ class OccSusData:
         self.WB_tyre_bottom: list[float] = [0.0, 0.0, 0.0]
         self.WB_steer: list[float] = [0.0, 0.0, 0.0]
         self.WB_tyre_steer: list[float] = [0.0, 0.0, 0.0]
+        self.linear_steer_ratio: float = 0.0
 
 
     def add_point(self, x: float, y: float, z: float):
@@ -59,6 +63,7 @@ class OccSusData:
                 self.WB_bottom_rear = self.point_list[8]
                 self.WB_tyre_steer = self.point_list[9]
                 self.WB_steer = self.point_list[10]
+                self.linear_steer_ratio = compute_steer_ratio(np.array(self.WB_tyre_top), np.array(self.WB_tyre_bottom), np.array(self.WB_tyre_steer), np.array(self.WB_steer))
             else:
                 self.STRUT_tyre = self.point_list[1]
                 self.STRUT_car = self.point_list[2]
@@ -67,6 +72,8 @@ class OccSusData:
                 self.WB_bottom_rear = self.point_list[6]
                 self.WB_tyre_steer = self.point_list[7]
                 self.WB_steer = self.point_list[8]
+                self.linear_steer_ratio = compute_steer_ratio(np.array(self.STRUT_tyre), np.array(self.WB_tyre_bottom), np.array(self.WB_tyre_steer), np.array(self.WB_steer))
+
         except IndexError:
             print(f"Missing data: {side}")
 
