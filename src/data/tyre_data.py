@@ -25,7 +25,7 @@ class TyreData:
         self.rr_velocity: float = 0.0 # rolling resistance velocity squared
         self.slip_angle: float = 0.0
         self.dcamber_0: float = 0.0
-        self.dcamber_1: float = 0.0
+        self.dcamber_1: float = -13
         self.friction_limit_angle: float = 0.0
         self.cold_pressure: float = 0.0
         self.pressure_increase_per_psi_Nm: float = 0.0

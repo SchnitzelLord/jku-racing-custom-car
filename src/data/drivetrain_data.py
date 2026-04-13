@@ -14,6 +14,7 @@ class DrivetrainData:
         Creates a new DrivetrainData object.
         """
         self.drive_type: str = ''
+        self.gear_ratio: float = 9.0
         self.front_share: float = 0.0
         self.front_diff_power: float = 0.0
         self.front_diff_coast: float = 0.0
@@ -41,6 +42,8 @@ def parse_drivetrain_data(filename: Path) -> DrivetrainData:
             match row[0]:
                 case 'type':
                     data.drive_type = row[1]
+                case 'gear_ratio':
+                    data.gear_ratio = float(row[1])
                 case 'front_share':
                     if data.drive_type == 'AWD':
                         data.front_share = float(row[1])
@@ -87,6 +90,7 @@ def write_drivetrain_data(data: DrivetrainData, output_path: Path):  # also need
         writer = Writer(output_path / 'drivetrain.ini')
         writer.load()
         writer.set_value('TRACTION', 'TYPE', data.drive_type)
+        writer.set_value('GEARS', 'FINAL', data.gear_ratio)
         if data.drive_type == 'AWD':
             input_str = dedent(f"""
             [AWD]

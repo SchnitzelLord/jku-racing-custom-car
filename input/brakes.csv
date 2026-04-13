@@ -1,4 +1,4 @@
 Name,Value
-max_torque,2500
-brake_torque_front,0.72
+max_torque,3700
+brake_torque_front,0.6
 handbrake_torque_rear,1000

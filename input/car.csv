@@ -1,9 +1,9 @@
 Name,Value
-mass,775
-length,2
-width,1
-height,1
-steer_lock,486
-steer_ratio,15.5
-pickup_front_height,-0.3
-pickup_rear_height,-0.3
+mass,1915
+length,4.0
+width,1.5
+height,1.1
+steer_lock,400
+steer_ratio,10.6
+pickup_front_height,-0.295
+pickup_rear_height,-0.285

@@ -1,9 +1,9 @@
 Name,Value
-bhp,100
-altitude_sensitivity,0.1
-inertia,0.13
-rev_limiter,6800
-rev_limiter_frequency,50
-idle_rpm,780
-coast_rpm,6800
-braking_torque_at_coast,85
+bhp,200
+altitude_sensitivity,0
+inertia,0.082
+rev_limiter,15000
+rev_limiter_frequency,250
+idle_rpm,1
+coast_rpm,20000
+braking_torque_at_coast,15
