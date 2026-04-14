@@ -84,5 +84,5 @@ def compute_steer_ratio(tyre_top: np._ArrayT, tyre_bottom: np._ArrayT, steer_tyr
     a2 = find_steering_angle(tyre_top, tyre_bottom, steer_tyre, steer_car, -rack_move)
     angle = (a1 - a2) / 2
     angle_deg = math.degrees(angle)
-    ratio = rack_move / angle_deg
+    ratio = rack_move / angle_deg # maybe correct, maybe not
     return ratio

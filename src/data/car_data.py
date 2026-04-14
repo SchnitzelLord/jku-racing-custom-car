@@ -117,7 +117,7 @@ class CarData:
         try:
             writer = Writer(output_path / 'car.ini')
             writer.load()
-            writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, f"{self.dimensions[1]},{self.dimensions[2]},{self.dimensions[0]}"])
+            writer.set_multiple_values('BASIC', ['TOTALMASS', 'INERTIA'], [self.mass_kg, f"{self.dimensions[1]},{self.dimensions[2]},{self.dimensions[0]*0.8}"]) # since inertia calculations in AC are not very accurate, the length has to be smaller for a rear-engine car
             writer.set_multiple_values('CONTROLS', ['STEER_LOCK', 'STEER_RATIO', 'LINEAR_STEER_ROD_RATIO'],
                                        [self.steer_lock_degrees, self.steer_ratio, round(front_sus_data.linear_steer_ratio, 5)])
             writer.set_multiple_values('RIDE', ['PICKUP_FRONT_HEIGHT', 'PICKUP_REAR_HEIGHT'],
