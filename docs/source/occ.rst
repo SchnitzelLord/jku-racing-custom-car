@@ -4,6 +4,8 @@ Custom Car Occ
 .. autosummary::
     :toctree: generated
 
-    custom_car.occ.viewer
-    custom_car.occ.step_reader
-    custom_car.occ.occ_data
+    src.occ.viewer
+    src.occ.step_reader
+    src.occ.occ_data
+    src.occ.wing_pos_data
+    src.occ.steer_calculator

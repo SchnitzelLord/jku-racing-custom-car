@@ -16,6 +16,7 @@ class SuspensionData:
         self.front_weight_distribution_percentage: float = 0.0
         self.ARB_stiffness_front_Nm: float = 0.0
         self.ARB_stiffness_back_Nm: float = 0.0
+        self.hasHeave = True
         self.front_suspension: PartSuspensionData = PartSuspensionData()
         self.back_suspension: PartSuspensionData = PartSuspensionData()
         self.heaveFront: PartSuspensionData = PartSuspensionData()
@@ -36,6 +37,8 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
             match row[0]:
                 case 'wheelbase':
                     data.wheelbase_meter = float(row[1])
+                    if float(row[3]) == 0:
+                        data.hasHeave = False
                 case 'front_weight':
                     data.front_weight_distribution_percentage = float(row[1])
                 case 'ARB_stiffness':
@@ -50,7 +53,8 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'push_rod':
                     data.front_suspension.push_rod_length_meter = float(row[1])
                     data.back_suspension.push_rod_length_meter = float(row[2])
-                    data.heaveFront.push_rod_length_meter = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.push_rod_length_meter = float(row[3])
                 case 'sprung_mass':
                     data.front_suspension.sprung_mass_kg = float(row[1])
                     data.back_suspension.sprung_mass_kg = float(row[2])
@@ -66,51 +70,63 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'spring_rate':
                     data.front_suspension.spring_rate_Nm = float(row[1])
                     data.back_suspension.spring_rate_Nm = float(row[2])
-                    data.heaveFront.spring_rate_Nm = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.spring_rate_Nm = float(row[3])
                 case 'progressive_spring_rate':
                     data.front_suspension.progressive_spring_rate_Nm = float(row[1])
                     data.back_suspension.progressive_spring_rate_Nm = float(row[2])
-                    data.heaveFront.progressive_spring_rate_Nm = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.progressive_spring_rate_Nm = float(row[3])
                 case 'bump_stop_spring_rate':
                     data.front_suspension.bump_stop_spring_rate_Nm = float(row[1])
                     data.back_suspension.bump_stop_spring_rate_Nm = float(row[2])
-                    data.heaveFront.bump_stop_spring_rate_Nm = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.bump_stop_spring_rate_Nm = float(row[3])
                 case 'bump_stop_up':
                     data.front_suspension.bump_stop_up_distance = float(row[1])
                     data.back_suspension.bump_stop_up_distance = float(row[2])
-                    data.heaveFront.bump_stop_up_distance = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.bump_stop_up_distance = float(row[3])
                 case 'bump_stop_down':
                     data.front_suspension.bump_stop_down_distance = float(row[1])
                     data.back_suspension.bump_stop_down_distance = float(row[2])
-                    data.heaveFront.bump_stop_down_distance = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.bump_stop_down_distance = float(row[3])
                 case 'packer_range':
                     data.front_suspension.total_movement_range = float(row[1])
                     data.back_suspension.total_movement_range = float(row[2])
-                    data.heaveFront.total_movement_range = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.total_movement_range = float(row[3])
                 case 'damper_wheel_rate_stiffness_slow_compression':
                     data.front_suspension.damper_wheel_rate_stiffness_slow_compression = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_slow_compression = float(row[2])
-                    data.heaveFront.damper_wheel_rate_stiffness_slow_compression = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.damper_wheel_rate_stiffness_slow_compression = float(row[3])
                 case 'damper_wheel_rate_stiffness_fast_compression':
                     data.front_suspension.damper_wheel_rate_stiffness_fast_compression = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_fast_compression = float(row[2])
-                    data.heaveFront.damper_wheel_rate_stiffness_fast_compression = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.damper_wheel_rate_stiffness_fast_compression = float(row[3])
                 case 'damper_wheel_threshold':
                     data.front_suspension.damper_wheel_threshold = float(row[1])
                     data.front_suspension.damper_wheel_threshold = float(row[2])
-                    data.front_suspension.damper_wheel_threshold = float(row[3])
+                    if data.hasHeave:
+                        data.front_suspension.damper_wheel_threshold = float(row[3])
                 case 'damper_wheel_rate_stiffness_slow_rebound':
                     data.front_suspension.damper_wheel_rate_stiffness_slow_rebound = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_slow_rebound = float(row[2])
-                    data.heaveFront.damper_wheel_rate_stiffness_slow_rebound = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.damper_wheel_rate_stiffness_slow_rebound = float(row[3])
                 case 'damper_wheel_rate_stiffness_fast_rebound':
                     data.front_suspension.damper_wheel_rate_stiffness_fast_rebound = float(row[1])
                     data.back_suspension.damper_wheel_rate_stiffness_fast_rebound = float(row[2])
-                    data.heaveFront.damper_wheel_rate_stiffness_fast_rebound = float(row[3])
+                    if data.hasHeave:
+                        data.heaveFront.damper_wheel_rate_stiffness_fast_rebound = float(row[3])
                 case 'damper_wheel_rebound_threshold':
                     data.front_suspension.damper_wheel_rebound_threshold = float(row[1])
                     data.front_suspension.damper_wheel_rebound_threshold = float(row[2])
-                    data.front_suspension.damper_wheel_rebound_threshold = float(row[3])
+                    if data.hasHeave:
+                        data.front_suspension.damper_wheel_rebound_threshold = float(row[3])
                 case _:
                     pass
     return data
@@ -131,12 +147,13 @@ def write_suspension_data(data: SuspensionData, output_path: Path, front_data: O
                                [data.wheelbase_meter, data.front_weight_distribution_percentage])
     writer.set_multiple_values('ARB', ['FRONT', 'REAR'], [data.ARB_stiffness_front_Nm, data.ARB_stiffness_back_Nm])
     writer.save()
-    write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data)
-    write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccSusData())
-    write_part_suspension_data(data.back_suspension, output_path, 'REAR', back_data)
+    write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data, data.hasHeave)
+    if data.hasHeave:
+        write_part_suspension_data(data.heaveFront, output_path, 'HEAVE_FRONT', OccSusData(), True)
+    write_part_suspension_data(data.back_suspension, output_path, 'REAR', back_data, data.hasHeave)
 
 
-def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccSusData):
+def write_part_suspension_data(data: PartSuspensionData, output_path: Path, position: str, sus_data: OccSusData, has_heave: bool):
     """
     Inserts the correct section for the current part of the suspension data into a file in the specified output folder.
 
@@ -144,6 +161,7 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
     :param output_path: The path to the output folder.
     :param position: The part of the suspension that is supposed to be written. Can be "FRONT", "REAR" or "HEAVE_FRONT".
     :param sus_data: The suspension data that was gathered using selection in the GUI.
+    :param has_heave: Whether or not the heave front section exists.
     """
     try:
         writer = Writer(output_path / 'suspensions.ini')
@@ -218,7 +236,10 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
         elif position == 'HEAVE_FRONT':
             writer.insert_after_section('FRONT', heave_str)
         elif position == 'REAR':
-            writer.insert_after_section('HEAVE_FRONT', input_str)
+            if has_heave:
+                writer.insert_after_section('HEAVE_FRONT', input_str)
+            else:
+                writer.insert_after_section('FRONT', input_str)
         else:
             print('error')
         writer.save()

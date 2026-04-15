@@ -1,0 +1,636 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Usage" href="usage.html"><link rel="prev" title="AC Modding Tool documentation" href="index.html">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>Input - AC Modding Tool 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">AC Modding Tool 1.0 documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  
+  <span class="sidebar-brand-text">AC Modding Tool 1.0 documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Input</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Usage</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="custom_car.html">Custom Car</a><input aria-label="Toggle navigation of Custom Car" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.parser.html">src.parser</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.writer.html">src.writer</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="data.html">Custom Car Data</a><input aria-label="Toggle navigation of Custom Car Data" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.aero_data.html">src.data.aero_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.brakes_data.html">src.data.brakes_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.car_data.html">src.data.car_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.battery_data.html">src.data.battery_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.drivetrain_data.html">src.data.drivetrain_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.electronics_data.html">src.data.electronics_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.engine_data.html">src.data.engine_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.part_suspension_data.html">src.data.part_suspension_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.pitstop_data.html">src.data.pitstop_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.suspension_data.html">src.data.suspension_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.tyre_data.html">src.data.tyre_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.data.wing_data.html">src.data.wing_data</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="occ.html">Custom Car Occ</a><input aria-label="Toggle navigation of Custom Car Occ" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.occ.viewer.html">src.occ.viewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.occ.step_reader.html">src.occ.step_reader</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.occ.occ_data.html">src.occ.occ_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.occ.wing_pos_data.html">src.occ.wing_pos_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="generated/src.occ.steer_calculator.html">src.occ.steer_calculator</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/Input.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="input">
+<h1>Input<a class="headerlink" href="#input" title="Link to this heading">¶</a></h1>
+<section id="general">
+<h2>General<a class="headerlink" href="#general" title="Link to this heading">¶</a></h2>
+<p>This part will specify the expected input of the Assetto Corsa modding tool. Some important acronyms for this part are:</p>
+<ul class="simple">
+<li><p>AC = Assetto Corsa</p></li>
+<li><p>lut = look-up table</p></li>
+<li><p>GUI = Graphical User Interface</p></li>
+<li><p>cg = center of gravity</p></li>
+<li><p>ABS = Automated Brake System</p></li>
+<li><p>TC = Traction Control</p></li>
+<li><p>EDL = Electronic Differential Lock</p></li>
+<li><p>AOA = Angle of Attack</p></li>
+<li><p>GH = ? Height</p></li>
+<li><p>DWB = Double Wishbone</p></li>
+</ul>
+</section>
+<section id="input-format">
+<h2>Input Format<a class="headerlink" href="#input-format" title="Link to this heading">¶</a></h2>
+<p>The tool expects two types of files as input coupled with a visual selection using the tool’s GUI. Firstly, it expects the files aero.csv, battery.csv, brakes.csv, car.csv, drivetrain.csv, electronics.csv, engine.csv, pistop.csv (optional), suspensions.csv and tyres.csv to exist in the input folder. Secondly, it expects a folder called “step” with the necessary step files to be loaded in it. Lastly, the tool expects all necessary luts to be existent, which will be copied into the final car data</p>
+</section>
+<section id="csv">
+<h2>CSV<a class="headerlink" href="#csv" title="Link to this heading">¶</a></h2>
+<p>Each csv file needs to contain different kinds of data of the car that will then be read during the car creation. The general structure of these files consists of a header row that has the column names, followed by the actual data. Each row has the format <strong>name_of_value,value</strong> with certain exceptions for the wings and tyres of the car. In the following, there will be a list of each file, the values they need to contain and a short description of each value. Note that these values can be in any order as long as they exist.</p>
+<section id="aero-csv">
+<h3>aero.csv<a class="headerlink" href="#aero-csv" title="Link to this heading">¶</a></h3>
+<p>This file is a special case, since there can be multiple wings per car. This means that while the first column is still the name of the current value, there is one value column per wing. This means that for three wings, a single row would look like this <strong>name_of_value,value1,value2,value3</strong>. Besides this difference, this file has the same properties as the other csv files.</p>
+<ul class="simple">
+<li><p>name: Name of the specified wing for connection with ingame display and corresponding lut (e.g. Front, Body, Rear, etc.).</p></li>
+<li><p>length: The length of the wing.</p></li>
+<li><p>span: The span of the wing (i.e. the width).</p></li>
+<li><p>movable: This can either be “True” or “False” depending on if the wing is adjustable. If this is set to “True”, then max_angle and min_angle are needed, otherwise these values will be ignored.</p></li>
+<li><p>starting_angle: The angle of the wing. If the wing is movable, this describes the standard angle.</p></li>
+<li><p>max_angle: If movable, this describes the maximum angle the wing can be at.</p></li>
+<li><p>min_angle: If movable, this describes the minimum angle the wing can be at.</p></li>
+</ul>
+</section>
+<section id="battery-csv">
+<h3>battery.csv<a class="headerlink" href="#battery-csv" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>capacity: The maximum capacity of the battery in …</p></li>
+<li><p>consumption: The battery consumption per second in …</p></li>
+</ul>
+</section>
+<section id="brakes-csv">
+<h3>brakes.csv<a class="headerlink" href="#brakes-csv" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>max_torque: The maximum brake torque in Nm.</p></li>
+<li><p>brake_torque_front: The percentage of brake torque at the front axis.</p></li>
+<li><p>handbrake_torque_rear: The handbrake torque at the rear wheels in Nm.</p></li>
+</ul>
+</section>
+<section id="car-csv">
+<h3>car.csv<a class="headerlink" href="#car-csv" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>mass: The mass of the entire car in kg.</p></li>
+<li><p>length: The length of the entire car in m.</p></li>
+<li><p>width: The width of the entire car in m.</p></li>
+<li><p>height: The height of the entire car in m.</p></li>
+<li><p>steer_lock: The steer lock of the steering wheel in degrees.</p></li>
+<li><p>steer_ratio: The ratio of the degree of the steering wheel and the degree of the front wheels (e.g. 15 means that turning the steering wheel by 15° turns the front wheels by 1°).</p></li>
+<li><p>pickup_front_height: The height of the front ride pickup point with regards to the cg in m.</p></li>
+<li><p>pickup_rear_heightThe height of the rear ride pickup point with regards to the cg in m.</p></li>
+</ul>
+</section>
+<section id="drivetrain-csv">
+<h3>drivetrain.csv<a class="headerlink" href="#drivetrain-csv" title="Link to this heading">¶</a></h3>
+<p>The most important value in this file is the type value. This should always be the first value in the file, since it decides if the rest of the file will be read. This will only occur, if the type is set to AWD, otherwise the remaining values are not needed.</p>
+<ul class="simple">
+<li><p>type: The type of drivetrain (e.g. AWD, FWD, RWD).</p></li>
+<li><p>gear_ratio: The gear ratio of the first (and only) gear.</p></li>
+<li><p>front_share: The percentage of engine power going to the front wheels (0-100).</p></li>
+<li><p>front_diff_power: The maximum lock percentage for limited-slip differential when accelerating (0.0-1.0).</p></li>
+<li><p>front_diff_coast: The maximum lock percentage for limited-slip differential when decelerating (0.0-1.0).</p></li>
+<li><p>front_diff_preload: The minimum necessary torque to make the differential spin in Nm.</p></li>
+<li><p>centre_diff_power: Same as front</p></li>
+<li><p>centre_diff_coast: Same as front</p></li>
+<li><p>centre_diff_preload: same as front</p></li>
+<li><p>rear_diff_power: Same as front</p></li>
+<li><p>rear_diff_coast: Same as front</p></li>
+<li><p>rear_diff_preload: Same as front</p></li>
+</ul>
+</section>
+<section id="electronics-csv">
+<h3>electronics.csv<a class="headerlink" href="#electronics-csv" title="Link to this heading">¶</a></h3>
+<p>The most important values in this file are ABS, TC and EDL. These can be set to “True” or “False”. Only if they are set to true will the other related values be read. This means that these should always be at the top of their related section, as can be seen in the example ordering below.</p>
+<ul class="simple">
+<li><p>ABS: Can be either “True” or “False”.</p></li>
+<li><p>ABS_slip_ratio_limit: The slipratio limit before ABS engages.</p></li>
+<li><p>ABS_active_at_start: If set to “False”, then the race is started with ABS deactivated. Set it to “True” to activate it.</p></li>
+<li><p>TC: Can be either “True” or “False”.</p></li>
+<li><p>TC_slip_ratio_limit: The slipratio limit before TC engages</p></li>
+<li><p>TC_active_at_start: If set to “False”, then the race is started with TC deactivated. Set it to “True” to activate it.</p></li>
+<li><p>TC_pulse_frequency: The pulse frequency of the TC in Hz.</p></li>
+<li><p>TC_min_speed: The mimimum speed for TC to be activated in km/h.</p></li>
+<li><p>EDL: Can be either “True” or “False”.</p></li>
+<li><p>EDL_active_at_start: If set to “False”, then the race is started with TC deactivated. Set it to “True” to activate it.</p></li>
+<li><p>EDL_max_brake_torque_power: The brake torque ramp on power. If it is 0, there is no difference, if it is 1, the fast wheel will have twice the speed of the slow wheel (0-1)</p></li>
+<li><p>EDL_max_brake_torque_coast: The brake torque ramp on coast. If it is 0, there is no difference, if it is 1, the fast wheel will have twice the speed of the slow wheel (0-1)</p></li>
+<li><p>EDL_brake_torque_power: The brake torque to apply to the faster spinning wheel on power (when accelerating) in Nm.</p></li>
+<li><p>EDL_brake_torque_coast: The brake torque to apply to the faster spinning wheel on coast (when decelerating) in Nm.</p></li>
+<li><p>EDL_dead_zone_power: The dead zone for brake torque ramp on power (when accelerating) (0-1).</p></li>
+<li><p>EDL_dead_zone_coast: The dead zone for brake torque ramp on coast (when decelerating) (0-1).</p></li>
+</ul>
+</section>
+<section id="engine-csv">
+<h3>engine.csv<a class="headerlink" href="#engine-csv" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>bhp: The brake horse power of the engine</p></li>
+<li><p>altitude sensitivity: The sensitivity of the engine to altitude.</p></li>
+<li><p>inertia: The inertia of the engine.</p></li>
+<li><p>rev_limiter: The engine rev limiter. If it is set to 0, it will be interpreted as “no rev limiter”.</p></li>
+<li><p>rev_limiter_frequency: The frequency of the engine rev limiter in Hz. Leave at 0 if there is none.</p></li>
+<li><p>idle_rpm: The rpm of the car when idle.</p></li>
+<li><p>coast_rpm: The reference rev number for coasting.</p></li>
+<li><p>braking_torque_at_coast: The engine braking torque at the coast rev number in Nm.</p></li>
+</ul>
+</section>
+<section id="pistop-csv">
+<h3>pistop.csv<a class="headerlink" href="#pistop-csv" title="Link to this heading">¶</a></h3>
+<p>This file is completely optional and mainly exists to make the training easier by being able to quickly change the tires and recharge the battery without having to restart the ingame race. If it does not exist, standard values of 2 and 0,2 will be used respectively.</p>
+<ul class="simple">
+<li><p>tire_change_time_sec: The time it takes to change a tire in seconds.</p></li>
+<li><p>battery_charge_time-sec: The time is takes to charge 1 percent of the battery in seconds.</p></li>
+</ul>
+</section>
+<section id="suspensions-csv">
+<h3>suspensions.csv<a class="headerlink" href="#suspensions-csv" title="Link to this heading">¶</a></h3>
+<p>This file defines the front and rear suspension of the car seperately. It also includes “heave_front”, which is the third spring of the front axis. Heave front is optional and its inclusion can be controlled using the value in the wheelbase row as described below. Only certain values are needed for this spring and will be specifically mentioned in the points below. A single row in the file looks like this <strong>nameof_value,value_front,value_rear,value_heave</strong></p>
+<ul class="simple">
+<li><p>wheelbase: The longitudinal distance between front and rear axle in m. The actual value is only needed in the first column. If the value in the heave fron column is 0, that means that heave front should be ignored. If it is any other number, it will be included. Makes sure that this column always has a value.</p></li>
+<li><p>front_weight: The percentage of the sprung mass over the front wheels (0-1). Used as part of the cg location calculation.</p></li>
+<li><p>ARB_stiffness: The stiffness of the Anti-Roll-Bar measured at the wheel in N/m.</p></li>
+<li><p>cg_wheel_distance: The distance between the cg and the wheels in m.</p></li>
+<li><p>track_width: The track width messaured from the center points of both wheels in m.</p></li>
+<li><p>push_rod: The length of the push rod measured in m. Also needed for heave front.</p></li>
+<li><p>sprung_mass: The portion of the unsprung mass for one corner, inlcuding the wheel and tyre weight in kg.</p></li>
+<li><p>rim_offset: The wheel offset in m. If unsure or not needed, leave it out.</p></li>
+<li><p>toe_out: The length of the steering arm in m.</p></li>
+<li><p>static_chamber: The wheel’s static camber in degrees.</p></li>
+</ul>
+<p>Everything from this point on is also needed for heave front.</p>
+<ul class="simple">
+<li><p>spring_rate: The wheel rate stiffness of a single corner spring on the axle in N/m.</p></li>
+<li><p>progressive_spring_rate: The progressive wheel rate in N/m/m. If not applicable, set to 1 or leave out.</p></li>
+<li><p>bump_stop_spring_rate: The wheel rate of the packer_range, bumpstop_up and bumpstop_down in N/m.</p></li>
+<li><p>bump_stop_up: The vertical movement of the wheel until the bump rubber is impacted</p></li>
+<li><p>bump_stop_down: The wheel travel until it impacts the internal bump stopper of the damper in m.</p></li>
+<li><p>packer_range: The gap to the bumpstop the defined rod length point of the suspension in m. The formula is: suspension travel + intended gap to packer from the intended height.</p></li>
+<li><p>damper_wheel_rate_stiffness_slow_compression: The damper wheel rate stiffness in slow speed compression in N sec/m.</p></li>
+<li><p>damper_wheel_rate_stiffness_fast_compression: The damper wheel rate stiffness in slow speed compression in N sec/m.</p></li>
+<li><p>damper_wheel_threshold: The damper bump threshold of slow/fast in seconds.</p></li>
+<li><p>damper_wheel_rate_stiffness_slow_rebound: The damper wheel rate stiffness in slow speed compression in N sec/m.</p></li>
+<li><p>damper_wheel_rate_stiffness_fast_rebound: The damper wheel rate stiffness in slow speed compression in N sec/m.</p></li>
+<li><p>damper_wheel_rebound_threshold: The damper rebound threshold of slow/fast in seconds.</p></li>
+</ul>
+</section>
+<section id="tyres-csv">
+<h3>tyres.csv<a class="headerlink" href="#tyres-csv" title="Link to this heading">¶</a></h3>
+<p>This file is another special case, since there can be multiple sets of tyres per car and a set can have different front and rear tyres. This means that each tyre set takes up two columns, making a single row with three sets of tyres look like this <strong>name_of_value,value_front_tyre1,value_rear_tyre1,value_f_tyre2,value_r_tyre2,value_f_tyre3,value_r_tyre3</strong>.</p>
+<ul class="simple">
+<li><p>name: The name of the specified set of tyes (e.g. Wet, Dry, etc.).</p></li>
+<li><p>width: The width of the tyre in m. Technically only affects the graphics and not phyics, so it can also be left at 0.0.</p></li>
+<li><p>radius_tyre: The radius of the tyre in m.</p></li>
+<li><p>radius_rim: The radius of the rim in m.</p></li>
+<li><p>inertia: The angular inertia of the rim, tyre and brake disc together in kg*m^2.</p></li>
+<li><p>damping_rate: The damping rate of the tyre in N/m/s.</p></li>
+<li><p>spring_rate: The spring rate of the tyres in N/m.</p></li>
+<li><p>speed_sensitivity: The meachanical and chemical speed sensitivity of the tire. When in doubt, use 0.002 as a standard value.</p></li>
+<li><p>relaxation_length: A delay function that describes how long it takes for the side loads to build up after the tyre is turned. This is needed because the slip angle is instantaneous. The unit is m.</p></li>
+<li><p>rolling_resistance: The constant component of the rolling resistance equation: rolling resistance force = (rolling_resistance + rr_velocity * v^2) * normal force / 1000.</p></li>
+<li><p>rr_velocity: See equation above</p></li>
+<li><p>slip_angle: The rolling resistance slip angle component.</p></li>
+<li><p>dcamber_0: Component used in formula: D*(1.0 - (camberRAD*DCAMBER_0 + camberRAD^2 * DCAMBER_1)) , camberRAD=absolute value of camber in radians</p></li>
+<li><p>dcamber_1: See equation above</p></li>
+<li><p>friction_limit_angle: The optimal slip angle of the tyre at fz0</p></li>
+<li><p>cold_pressure: The cold (static) pressure of the tyre in psi.</p></li>
+<li><p>spring_increase_per_psi: The spring rate gain per one unit increase of the pressure in N/m.</p></li>
+<li><p>flex_increase_per_psi: The flex gain per one unit of pressure increase.</p></li>
+<li><p>rr_resistance_per_psi: The increase in rolling resistance per one unit of pressure increase. If unsure, leave at 1.0</p></li>
+<li><p>loss_footprint_pressure_rise: The loss of tyre footprint per increase of pressure of one unit in percentage (0-1).</p></li>
+<li><p>ideal_pressure: The optimal pressure for grip in psi.</p></li>
+<li><p>fz0: The reference load in N.</p></li>
+<li><p>use_load_lut: Can be either “True” or “False”. If it is set to “True”, the dx_ref and dy_ref values are not needed.</p></li>
+</ul>
+<p>The following four values are specifically used as parameters in the formula-based load sensitivity calculations. The user can leave them out completely and use the tool’s standard values for simplification or create corresponding luts as described in the lut section.</p>
+<ul class="simple">
+<li><p>ls_epxy: The lateral load sensitivity exponent.</p></li>
+<li><p>ls_expx: The longitudinal load sensitivity exponent.</p></li>
+<li><p>dx_ref: The longitudinal reference mu value at fz0.</p></li>
+<li><p>dy_ref: The lateral reference mu value at fz0.</p></li>
+<li><p>flex_gain: A value used in an undisclosed formula in the game. The only property that is known about it is, that the lateral force peaks at higher slip angles at increased loads when the flex value is bigger. Either leave it out to use the tool’s standard value or play around with it (0-1).</p></li>
+<li><p>falloff_level: The lowest grip limit past the grip peak in percentage (e.g. 0.5  = 50% of peak)</p></li>
+<li><p>falloff_speed: The amount of time it takes to come to the falloff level. Either leave out to use standard value or include it and experiment. Integer values between 1 and 3 are recommended.</p></li>
+<li><p>surface_transfer: The speed at which the external sources heat the tyre tread touching the asphalt (0-1). Leave out to use standard value.</p></li>
+<li><p>patch_transfer: The speed at which the heat transfers from one tyre location to another (0-1). Leave out to use standard value.</p></li>
+<li><p>core_transfer: The speed at which the heat transfers from the tyre to the inner air and back (0-1). Leave out to use standard value.</p></li>
+<li><p>internal_core_transfer: The speed at which the rolling_resistance_temp transfers to the core (0-1). Leave out to use standard value</p></li>
+<li><p>friction_temp: The quantity of slip that is generated by lateral sliding becoming heat.</p></li>
+<li><p>rolling_resistance_temp: The heat generated by rolling driving straight in K.</p></li>
+<li><p>surface_rolling_temp: Same as rolling_resistance_temp but dedicated to surfaces.</p></li>
+<li><p>gamma_curve_slip: The gamma for the curve grain vs slip. A higher value means that the grain is more influenced by the slip. Leave out for standard value.</p></li>
+<li><p>grain_gain: How much the gain raises with slip and temperature difference in percentage (0-1). Used for: slipangle * (1+gain%). Leave out for standard value.</p></li>
+<li><p>gamma_blistering_slip: The gamma for the curve blistering vs slip. A higher value means that the blistering is more influenced by the slip. Leave out for standard value.</p></li>
+<li><p>blistering_gain: How much the gain raises with slip and temperature difference in percentage (0-1). Leave out for standard value.</p></li>
+<li><p>cool_factor: The speed of surface cooling as a function of the square of the car speed</p></li>
+</ul>
+</section>
+</section>
+<section id="luts">
+<h2>luts<a class="headerlink" href="#luts" title="Link to this heading">¶</a></h2>
+<p>Certain parts of the car need a lut to be fully defined. The general structure of a lut is:</p>
+<p>KEY|VALUE</p>
+<p>KEY|VALUE</p>
+<p>KEY|VALUE</p>
+<p>…</p>
+<p>In the following, all needed luts will be defined.</p>
+<section id="wings">
+<h3>wings<a class="headerlink" href="#wings" title="Link to this heading">¶</a></h3>
+<p>For each non-movable wing four luts are needed, but they can also be empty. The names are:</p>
+<ul class="simple">
+<li><p>wing_[name]_AOA_CL.lut: Angle of Attack coefficient of lift lut. The keys are degrees and values are the coefficients.</p></li>
+<li><p>wing_[name]_GH_CL.lut: Height aero lift multiplier lut. The keys are degrees and the values are the multipliers.</p></li>
+<li><p>wing_[name]_AOA_CD.lut: Angle of Attack coefficient of drag lut. The keys are degrees and the values are the coefficients.</p></li>
+<li><p>wing_[name]_GH_CD.lut: Height aero drag multiplier lut. The keys are degrees and the values are the multipliers.</p></li>
+</ul>
+<p>If the wing is movable, the following luts have to exist and be filled with the correct entries and two additional luts for the controller are needed.</p>
+<ul class="simple">
+<li><p>wing_ [name]_controller_brake.lut:  The keys are the brake percentage (0-1) and the values are the angle of the wing in degrees.</p></li>
+<li><p>wing_[name]_controller_speed.lut:  The keys are the speed in km/h and the values the angle of the wing in degrees.</p></li>
+</ul>
+</section>
+<section id="power-lut">
+<h3>power.lut<a class="headerlink" href="#power-lut" title="Link to this heading">¶</a></h3>
+<p>For the engine power.lut is needed. This lut has the rpm as the keys and the torque response as the values.</p>
+</section>
+<section id="throttle-lut">
+<h3>throttle.lut<a class="headerlink" href="#throttle-lut" title="Link to this heading">¶</a></h3>
+<p>This defines the throttle response curve of the car. This can also be adjusted in the game. The keys are the percentage the pedal is pressed down and the values are the actual throttle percentages. An example structure is: 0|0 10|30 20|50 … 100|100</p>
+</section>
+<section id="tyres">
+<h3>tyres<a class="headerlink" href="#tyres" title="Link to this heading">¶</a></h3>
+<p>Each tyre needs a lut that defines the wear curve. The name of the lut has to be [name]_[front/rear]_tyre.lut with the keys being the kilometers and the values being the amount of grip left in percent (0-1). Every tyre also needs a thermal performance curve lut, where the keys are temperature in K and the values are the grip percentages (0-1). These files should be named:</p>
+<ul class="simple">
+<li><p>tcurve_[name].lut</p></li>
+</ul>
+<p>Another possible type of lut is the load sensitivity lut. If needed, then the luts:</p>
+<ul class="simple">
+<li><p>[name]_dycurve.lut</p></li>
+<li><p>[name]_dxcurve.lut</p></li>
+</ul>
+<p>can be created and used. The keys are the load in N and the values the mu coefficients.</p>
+</section>
+</section>
+<section id="step">
+<h2>STEP<a class="headerlink" href="#step" title="Link to this heading">¶</a></h2>
+<p>The tool expects a folder called “step” to exist in the input folder. All the necessary step files of the car should be in this folder as they will be loaded and used in the GUI. The files can have both .step and .stp file endings.</p>
+</section>
+<section id="gui">
+<h2>GUI<a class="headerlink" href="#gui" title="Link to this heading">¶</a></h2>
+<p>The GUI can be used and is requried to select the necessary parts of the suspension and the wings of the car. For more information on the process of selecting the different parts, refer to the usage documentation and the instructions in the tool itself.</p>
+<section id="suspension">
+<h3>Suspension<a class="headerlink" href="#suspension" title="Link to this heading">¶</a></h3>
+<p>Currently, the tool supports the Double Wishbone and McPherson Strut suspension types. In general, unless specifically a strut suspension is used, all types of suspensions can be simulated with the double wishbone suspension in AC. The tool allows the user to seperately select the front and rear suspensions, as these are required seperately by the game either way.</p>
+</section>
+<section id="id1">
+<h3>Wings<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<p>Since AC also requires the position of each of the wings, these will have to be selected in the GUI aswell. The tool assumes a front, body and rear wing to be present, so all of these have to selected to calculate their position.</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="usage.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Usage</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Home</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Simon Auer
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Input</a><ul>
+<li><a class="reference internal" href="#general">General</a></li>
+<li><a class="reference internal" href="#input-format">Input Format</a></li>
+<li><a class="reference internal" href="#csv">CSV</a><ul>
+<li><a class="reference internal" href="#aero-csv">aero.csv</a></li>
+<li><a class="reference internal" href="#battery-csv">battery.csv</a></li>
+<li><a class="reference internal" href="#brakes-csv">brakes.csv</a></li>
+<li><a class="reference internal" href="#car-csv">car.csv</a></li>
+<li><a class="reference internal" href="#drivetrain-csv">drivetrain.csv</a></li>
+<li><a class="reference internal" href="#electronics-csv">electronics.csv</a></li>
+<li><a class="reference internal" href="#engine-csv">engine.csv</a></li>
+<li><a class="reference internal" href="#pistop-csv">pistop.csv</a></li>
+<li><a class="reference internal" href="#suspensions-csv">suspensions.csv</a></li>
+<li><a class="reference internal" href="#tyres-csv">tyres.csv</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#luts">luts</a><ul>
+<li><a class="reference internal" href="#wings">wings</a></li>
+<li><a class="reference internal" href="#power-lut">power.lut</a></li>
+<li><a class="reference internal" href="#throttle-lut">throttle.lut</a></li>
+<li><a class="reference internal" href="#tyres">tyres</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#step">STEP</a></li>
+<li><a class="reference internal" href="#gui">GUI</a><ul>
+<li><a class="reference internal" href="#suspension">Suspension</a></li>
+<li><a class="reference internal" href="#id1">Wings</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>

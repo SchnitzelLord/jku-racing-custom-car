@@ -1,6 +1,6 @@
 # Input
 
-# General
+## General
 
 This part will specify the expected input of the Assetto Corsa modding tool. Some important acronyms for this part are:
 
@@ -15,7 +15,7 @@ This part will specify the expected input of the Assetto Corsa modding tool. Som
 * GH = ? Height
 * DWB = Double Wishbone
 
-# Input Format
+## Input Format
 
 The tool expects two types of files as input coupled with a visual selection using the tool's GUI. Firstly, it expects the files aero.csv, battery.csv, brakes.csv, car.csv, drivetrain.csv, electronics.csv, engine.csv, pistop.csv (optional), suspensions.csv and tyres.csv to exist in the input folder. Secondly, it expects a folder called "step" with the necessary step files to be loaded in it. Lastly, the tool expects all necessary luts to be existent, which will be copied into the final car data
 
@@ -51,7 +51,7 @@ This file is a special case, since there can be multiple wings per car. This mea
 * mass: The mass of the entire car in kg.
 * length: The length of the entire car in m.
 * width: The width of the entire car in m.
-* Height: The height of the entire car in m.
+* height: The height of the entire car in m.
 * steer_lock: The steer lock of the steering wheel in degrees.
 * steer_ratio: The ratio of the degree of the steering wheel and the degree of the front wheels (e.g. 15 means that turning the steering wheel by 15° turns the front wheels by 1°).
 * pickup_front_height: The height of the front ride pickup point with regards to the cg in m.
@@ -61,8 +61,9 @@ This file is a special case, since there can be multiple wings per car. This mea
 
 The most important value in this file is the type value. This should always be the first value in the file, since it decides if the rest of the file will be read. This will only occur, if the type is set to AWD, otherwise the remaining values are not needed.
 
-* type: The type of drivetrain (e.g. AWD, FWD, RWD)
-* front_share: The percentage of engine power going to the front wheels (0-100)
+* type: The type of drivetrain (e.g. AWD, FWD, RWD).
+* gear_ratio: The gear ratio of the first (and only) gear.
+* front_share: The percentage of engine power going to the front wheels (0-100).
 * front_diff_power: The maximum lock percentage for limited-slip differential when accelerating (0.0-1.0).
 * front_diff_coast: The maximum lock percentage for limited-slip differential when decelerating (0.0-1.0).
 * front_diff_preload: The minimum necessary torque to make the differential spin in Nm.
@@ -114,9 +115,9 @@ This file is completely optional and mainly exists to make the training easier b
 
 ### suspensions.csv
 
-This file defines the front and rear suspension of the car seperately. It also includes "heave_front", which is the third spring of the front axis. Only certain values are needed for this spring and will be specifically mentioned in the points below. A single row in the file looks like this **nameof_value,value_front,value_rear,value_heave**
+This file defines the front and rear suspension of the car seperately. It also includes "heave_front", which is the third spring of the front axis. Heave front is optional and its inclusion can be controlled using the value in the wheelbase row as described below. Only certain values are needed for this spring and will be specifically mentioned in the points below. A single row in the file looks like this **nameof_value,value_front,value_rear,value_heave**
 
-* wheelbase: The longitudinal distance between front and rear axle in m. Only needed in the first column.
+* wheelbase: The longitudinal distance between front and rear axle in m. The actual value is only needed in the first column. If the value in the heave fron column is 0, that means that heave front should be ignored. If it is any other number, it will be included. Makes sure that this column always has a value.
 * front_weight: The percentage of the sprung mass over the front wheels (0-1). Used as part of the cg location calculation.
 * ARB_stiffness: The stiffness of the Anti-Roll-Bar measured at the wheel in N/m.
 * cg_wheel_distance: The distance between the cg and the wheels in m.
@@ -162,7 +163,7 @@ This file is another special case, since there can be multiple sets of tyres per
 * dcamber_1: See equation above
 * friction_limit_angle: The optimal slip angle of the tyre at fz0
 * cold_pressure: The cold (static) pressure of the tyre in psi.
-* pressure_increase_per_psi: The spring rate gain per one unit increase of the pressure in N/m.
+* spring_increase_per_psi: The spring rate gain per one unit increase of the pressure in N/m.
 * flex_increase_per_psi: The flex gain per one unit of pressure increase.
 * rr_resistance_per_psi: The increase in rolling resistance per one unit of pressure increase. If unsure, leave at 1.0
 * loss_footprint_pressure_rise: The loss of tyre footprint per increase of pressure of one unit in percentage (0-1).
@@ -194,11 +195,21 @@ The following four values are specifically used as parameters in the formula-bas
 
 ## luts
 
-Certain parts of the car need a lut to be fully defined. The general structure of a lut is: KEY|VALUE KEY|VALUE KEY|VALUE ... In the following, all needed luts will be defined.
+Certain parts of the car need a lut to be fully defined. The general structure of a lut is: 
+
+KEY|VALUE 
+
+KEY|VALUE 
+
+KEY|VALUE 
+
+... 
+
+In the following, all needed luts will be defined.
 
 ### wings
 
-For each non-movable wing four luts are needed, but can also be empty. The names are:
+For each non-movable wing four luts are needed, but they can also be empty. The names are:
 
 * wing_\[name\]_AOA_CL.lut: Angle of Attack coefficient of lift lut. The keys are degrees and values are the coefficients.
 * wing_\[name\]_GH_CL.lut: Height aero lift multiplier lut. The keys are degrees and the values are the multipliers.
@@ -237,4 +248,12 @@ The tool expects a folder called "step" to exist in the input folder. All the ne
 
 ## GUI
 
-The GUI can be used and is requried to select the necessary parts of the suspension. It currently has part selection for DWB and McPherson strut suspensions implemented. After entering the correct selection mode, the tool will display a message telling the user what parts of the suspension need to be selected and in which order. Since front and rear suspension parts have to be selected seperately, the user can either instantly switch from one mode to another or, as is recommended to avoid any wrong inputs, save the current selection before moving on to the next. It is also recommended to move the camera in the right position to see every part that has to be selected at once, because moving it during selection can cause random points to be selected instead. IThe entire selection data for front and rear suspension can also be reset, if necessary.
+The GUI can be used and is requried to select the necessary parts of the suspension and the wings of the car. For more information on the process of selecting the different parts, refer to the usage documentation and the instructions in the tool itself.
+
+### Suspension
+
+Currently, the tool supports the Double Wishbone and McPherson Strut suspension types. In general, unless specifically a strut suspension is used, all types of suspensions can be simulated with the double wishbone suspension in AC. The tool allows the user to seperately select the front and rear suspensions, as these are required seperately by the game either way. 
+
+### Wings
+
+Since AC also requires the position of each of the wings, these will have to be selected in the GUI aswell. The tool assumes a front, body and rear wing to be present, so all of these have to selected to calculate their position.
