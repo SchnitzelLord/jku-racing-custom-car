@@ -185,11 +185,9 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             thermal_str = f"THERMAL_{side}_{cur_tyre_idx}"
 
         if data.use_load_lut:
-            load_str = dedent(f"""DX_CURVE={data.name}_dxcurve.lut
-            DY_CURVE={data.name}_dycurve.lut""")
+            load_str = f"""DX_CURVE={data.name}_dxcurve.lut\nDY_CURVE={data.name}_dycurve.lut"""
         else:
-            load_str = dedent(f"""DX_REF={data.dx_ref}
-            DY_REF={data.dy_ref}""")
+            load_str = f"""DX_REF={data.dx_ref}\nDY_REF={data.dy_ref}"""
         writer.load()
         input_str = dedent(f"""
         [{title_str}]
