@@ -25,7 +25,7 @@ def distance(a, b):
     :return: The distance between the two points.
     :rtype: Numpy array.
     """
-    return np.linalg.norm(a - b)
+    return math.sqrt(math.pow(a[0] - b[0],2) + math.pow(a[1] - b[1],2) + math.pow(a[2] - b[2],2))
 
 
 def rotate_around_axis(point, axis_point, axis_dir, angle: float):
@@ -44,9 +44,7 @@ def rotate_around_axis(point, axis_point, axis_dir, angle: float):
     """
     p = point - axis_point
     k = normalize(axis_dir)
-    p_rot = (p * math.cos(angle) +
-             np.cross(k, p) * math.sin(angle) +
-             k * np.dot(k, p) * (1 - math.cos(angle)))
+    p_rot = (p * math.cos(angle) + np.cross(k, p) * math.sin(angle) + k * np.dot(k, p) * (1 - math.cos(angle)))
     return axis_point + p_rot
 
 
@@ -66,7 +64,7 @@ def find_steering_angle(tyre_top, tyre_bottom, steer_tyre, steer_car, rack_move)
     :type rack_move: Numpy array.
     :return: The best steering angle.
     """
-    axis_dir = tyre_top - tyre_bottom
+    axis_dir = normalize(tyre_top - tyre_bottom)
     axis_point = tyre_bottom
     original_length = distance(steer_tyre, steer_car)
     steer_car_new = steer_car + np.array([rack_move, 0.0, 0.0])
