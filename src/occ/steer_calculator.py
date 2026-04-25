@@ -50,7 +50,7 @@ def rotate_around_axis(point, axis_point, axis_dir, angle: float):
 
 def find_steering_angle(tyre_top, tyre_bottom, steer_tyre, steer_car, rack_move) -> float:
     """
-    Calculates the best steering angle.
+    Calculates the best steering angle using Rodrigues' rotation formula.
 
     :param tyre_top: The top point of the steering axis.
     :type tyre_top: Numpy array.
@@ -99,5 +99,5 @@ def compute_steer_ratio(tyre_top, tyre_bottom, steer_tyre, steer_car) -> float:
     a2 = find_steering_angle(tyre_top, tyre_bottom, steer_tyre, steer_car, -rack_move)
     angle = (a1 - a2) / 2
     angle_deg = math.degrees(angle)
-    ratio = rack_move / angle_deg # maybe correct, maybe not
+    ratio = rack_move / angle_deg
     return ratio

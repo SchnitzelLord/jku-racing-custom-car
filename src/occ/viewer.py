@@ -381,14 +381,14 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
             math.pow(cur_vector[0], 2) + math.pow(cur_vector[1], 2) + math.pow(cur_vector[2], 2))
         if cur_distance < min_distance:
             min_distance = cur_distance
-            min_point = vertex.copy()
+            min_point = list(vertex)
         if cur_distance > max_distance:
             max_distance = cur_distance
-            max_point = vertex.copy()
-    min_point[0] = (-min_point[0]) / 1000 # needs to be inverted, since ac expects x to be in the opposite direction
+            max_point = list(vertex)
+    min_point[0] = min_point[0] / 1000 # needs to be inverted, since ac expects x to be in the opposite direction
     min_point[1] = min_point[1] / 1000
     min_point[2] = min_point[2] / 1000
-    max_point[0] = (-max_point[0]) / 1000
+    max_point[0] = max_point[0] / 1000
     max_point[1] = max_point[1] / 1000
     max_point[2] = max_point[2] / 1000
     point_list = [min_point, max_point]
@@ -411,4 +411,4 @@ def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
         total_x += vertex[0]
         total_y += vertex[1]
         total_z += vertex[2]
-    return gp_Pnt((-total_x) / length, total_y / length, total_z / length)
+    return gp_Pnt(total_x / length, total_y / length, total_z / length)
