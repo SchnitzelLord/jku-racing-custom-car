@@ -164,7 +164,7 @@ class Viewer(QMainWindow):
         self.front_sus_data.isDWB = True
         self.isHub = True
         self.isFront = True
-        self.message = ["Please Select Rim (Front Left)", "Please Select Top Front Rod (Front Left)",
+        self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Top Front Rod (Front Left)",
                         "Please Select Top Rear Rod (Front Left)", "Please Select Bottom Front Rod (Front Left)",
                         "Please Select Bottom Rear Rod (Front Left)", "Please Select Steer Rod (Front Left)",
                         "Please Save Selection"]
@@ -177,7 +177,7 @@ class Viewer(QMainWindow):
         self.rear_sus_data.isDWB = True
         self.isHub = True
         self.isFront = False
-        self.message = ["Please Select Rim (Rear Left)", "Please Select Top Front Rod (Rear Left)",
+        self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Top Front Rod (Rear Left)",
                         "Please Select Top Rear Rod (Rear Left)", "Please Select Bottom Front Rod (Rear Left)",
                         "Please Select Bottom Rear Rod (Rear Left)", "Please Select Steer Rod (Rear Left)",
                         "Please Save Selection"]
@@ -189,7 +189,7 @@ class Viewer(QMainWindow):
         self.isSelecting = True
         self.isHub = True
         self.isFront = True
-        self.message = ["Please Select Rim (Front Left)", "Please Select Strut Rod (Front Left)",
+        self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Strut Rod (Front Left)",
                         "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)",
                         "Please Select Steer Rod (Front Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -200,7 +200,7 @@ class Viewer(QMainWindow):
         self.isSelecting = True
         self.isHub = True
         self.isFront = False
-        self.message = ["Please Select Rim (Rear Left)", "Please Select Strut Rod (Rear Left)",
+        self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Strut Rod (Rear Left)",
                         "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)",
                         "Please Select Steer Rod (Rear Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])

@@ -59,7 +59,7 @@ class Parser:
                 case 'tyres.csv':
                     self.data.parse_tyre_data(self.input / "tyres.csv")
                 case name if ".lut" in name:
-                    copyfile(self.input / file.name, self.output / file.name)
+                    copyfile(self.input / file.name, self.output / "data" / file.name)
                 case _:
                     pass
         return self.data

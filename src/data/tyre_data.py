@@ -185,50 +185,54 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             thermal_str = f"THERMAL_{side}_{cur_tyre_idx}"
 
         if data.use_load_lut:
-            load_str = f"""DX_CURVE={data.name}_dxcurve.lut\nDY_CURVE={data.name}_dycurve.lut"""
+            load_str = f"""\
+            DX_CURVE={data.name}_dxcurve.lut
+            DY_CURVE={data.name}_dycurve.lut"""
         else:
-            load_str = f"""DX_REF={data.dx_ref}\nDY_REF={data.dy_ref}"""
+            load_str = f"""\
+            DX_REF={data.dx_ref}
+            DY_REF={data.dy_ref}"""
         writer.load()
         input_str = dedent(f"""
-        [{title_str}]
-        NAME={data.name}
-        SHORT_NAME=ST
-        WIDTH={data.width}
-        RADIUS={data.radius_tyre}								
-        RIM_RADIUS={data.radius_rim}							
-        ANGULAR_INERTIA={data.inertia}							
-        DAMP={data.damping_rate}									
-        RATE={data.spring_rate_Nm}
-        DY0=1.7698
-        DY1=-0.040
-        DX0=1.6438
-        DX1=-0.040
-        WEAR_CURVE={data.name.lower()}_{side.lower()}_tyre.lut		
-        SPEED_SENSITIVITY={data.speed_sensitivity}
-        RELAXATION_LENGTH={data.relaxation_length}	
-        ROLLING_RESISTANCE_0={data.rolling_resistance}
-        ROLLING_RESISTANCE_1={data.rr_velocity}
-        ROLLING_RESISTANCE_SLIP={data.slip_angle}
-        FLEX=0
-        CAMBER_GAIN=1								; Camber gain value as slipangle multiplayer. default 1
-        DCAMBER_0={data.dcamber_0}
-        DCAMBER_1={data.dcamber_1}						
-        FRICTION_LIMIT_ANGLE={data.friction_limit_angle}
-        XMU=0.24
-        PRESSURE_STATIC={data.cold_pressure}
-        PRESSURE_SPRING_GAIN={data.pressure_increase_per_psi_Nm}
-        PRESSURE_FLEX_GAIN={data.flex_increase_Nm}
-        PRESSURE_RR_GAIN={data.rr_resistance_per_psi_Nm}
-        PRESSURE_D_GAIN={data.loss_footprint_pressure_rise}
-        PRESSURE_IDEAL={data.ideal_pressure}
-        FZ0={data.fz0}
-        LS_EXPY={data.ls_expy}
-        LS_EXPX={data.ls_expx}
-        {load_str}
-        FLEX_GAIN={data.flex_gain}
-        FALLOFF_LEVEL={data.falloff_level}
-        FALLOFF_SPEED={data.falloff_speed}
-        CX_MULT=1.0
+            [{title_str}]
+            NAME={data.name}
+            SHORT_NAME=ST
+            WIDTH={data.width}
+            RADIUS={data.radius_tyre}								
+            RIM_RADIUS={data.radius_rim}							
+            ANGULAR_INERTIA={data.inertia}							
+            DAMP={data.damping_rate}									
+            RATE={data.spring_rate_Nm}
+            DY0=1.7698
+            DY1=-0.040
+            DX0=1.6438
+            DX1=-0.040
+            WEAR_CURVE={data.name.lower()}_{side.lower()}_tyre.lut		
+            SPEED_SENSITIVITY={data.speed_sensitivity}
+            RELAXATION_LENGTH={data.relaxation_length}	
+            ROLLING_RESISTANCE_0={data.rolling_resistance}
+            ROLLING_RESISTANCE_1={data.rr_velocity}
+            ROLLING_RESISTANCE_SLIP={data.slip_angle}
+            FLEX=0
+            CAMBER_GAIN=1								; Camber gain value as slipangle multiplayer. default 1
+            DCAMBER_0={data.dcamber_0}
+            DCAMBER_1={data.dcamber_1}						
+            FRICTION_LIMIT_ANGLE={data.friction_limit_angle}
+            XMU=0.24
+            PRESSURE_STATIC={data.cold_pressure}
+            PRESSURE_SPRING_GAIN={data.pressure_increase_per_psi_Nm}
+            PRESSURE_FLEX_GAIN={data.flex_increase_Nm}
+            PRESSURE_RR_GAIN={data.rr_resistance_per_psi_Nm}
+            PRESSURE_D_GAIN={data.loss_footprint_pressure_rise}
+            PRESSURE_IDEAL={data.ideal_pressure}
+            FZ0={data.fz0}
+            LS_EXPY={data.ls_expy}
+            LS_EXPX={data.ls_expx}
+{load_str}
+            FLEX_GAIN={data.flex_gain}
+            FALLOFF_LEVEL={data.falloff_level}
+            FALLOFF_SPEED={data.falloff_speed}
+            CX_MULT=1.0
         
         """)
         writer.append_at_end(input_str)
