@@ -12,7 +12,6 @@ class SuspensionData:
     A data class that stores all of the necessary suspension data.
     """
     def __init__(self):
-        self.wheelbase_meter: float = 0.0
         self.front_weight_distribution_percentage: float = 0.0
         self.ARB_stiffness_front_Nm: float = 0.0
         self.ARB_stiffness_back_Nm: float = 0.0
@@ -35,8 +34,7 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
         next(reader)
         for row in reader:
             match row[0]:
-                case 'wheelbase':
-                    data.wheelbase_meter = float(row[1])
+                case 'heave':
                     if float(row[3]) == 0:
                         data.hasHeave = False
                 case 'front_weight':
@@ -47,9 +45,6 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'cg_wheel_distance':
                     data.front_suspension.cg_wheel_distance_meter = float(row[1])
                     data.back_suspension.cg_wheel_distance_meter = float(row[2])
-                case 'track_width':
-                    data.front_suspension.track_width_meter = float(row[1])
-                    data.back_suspension.track_width_meter = float(row[2])
                 case 'push_rod':
                     data.front_suspension.push_rod_length_meter = float(row[1])
                     data.back_suspension.push_rod_length_meter = float(row[2])
@@ -61,12 +56,6 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'rim_offset':
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
-                case 'toe_out':
-                    data.front_suspension.toe_out_meter = float(row[1])
-                    data.back_suspension.toe_out_meter = float(row[2])
-                case 'static_camber':
-                    data.front_suspension.static_camber_degrees = float(row[1])
-                    data.back_suspension.static_camber_degrees = float(row[2])
                 case 'spring_rate':
                     data.front_suspension.spring_rate_Nm = float(row[1])
                     data.back_suspension.spring_rate_Nm = float(row[2])
@@ -144,7 +133,7 @@ def write_suspension_data(data: SuspensionData, output_path: Path, front_data: O
     writer = Writer(output_path / 'suspensions.ini')
     writer.load()
     writer.set_multiple_values('BASIC', ['WHEELBASE', 'CG_LOCATION'],
-                               [data.wheelbase_meter, data.front_weight_distribution_percentage])
+                               [front_data.wheelbase, data.front_weight_distribution_percentage])
     writer.set_multiple_values('ARB', ['FRONT', 'REAR'], [data.ARB_stiffness_front_Nm, data.ARB_stiffness_back_Nm])
     writer.save()
     write_part_suspension_data(data.front_suspension, output_path, 'FRONT', front_data, data.hasHeave)
@@ -194,13 +183,13 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
             [{position}]
             TYPE={data.type}
             BASEY={data.cg_wheel_distance_meter}
-            TRACK={data.track_width_meter}
+            TRACK={sus_data.track_width}
             ROD_LENGTH={data.push_rod_length_meter}
             HUB_MASS={data.sprung_mass_kg}
             RIM_OFFSET={data.rim_offset_meter}
 {dwb_strut_string}
-            TOE_OUT={data.toe_out_meter}
-            STATIC_CAMBER={data.static_camber_degrees}
+            TOE_OUT={sus_data.toe_out}
+            STATIC_CAMBER={sus_data.static_camber}
             SPRING_RATE={data.spring_rate_Nm}
             PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
             BUMP_STOP_RATE={data.bump_stop_spring_rate_Nm}

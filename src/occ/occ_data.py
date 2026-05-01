@@ -23,7 +23,10 @@ class OccSusData:
         self.WB_steer: list[float] = [0.0, 0.0, 0.0]
         self.WB_tyre_steer: list[float] = [0.0, 0.0, 0.0]
         self.linear_steer_ratio: float = 0.0
-
+        self.wheelbase: float = 0.0
+        self.track_width: float = 0.0
+        self.toe_out: float = 0.0
+        self.static_camber: float = 0.0
 
     def add_point(self, x: float, y: float, z: float):
         """

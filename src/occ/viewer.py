@@ -1,9 +1,9 @@
 import math
 import os
 import random
+from itertools import combinations
 from pathlib import Path
 from OCC.Display.backend import load_backend
-
 from src.occ.wing_pos_data import OccWingData
 
 # Needs to be loaded before qtViewer3d can be imported
@@ -38,12 +38,15 @@ class Viewer(QMainWindow):
         self.isSelecting = False
         self.isHub: bool = False
         self.isRod: bool = False
+        self.isTrack: bool = False
         self.isFront: bool = True
         self.isFrontWing: bool = False
         self.isBodyWing: bool = False
         self.isRearWing: bool = False
 
         self.curHub: list[float] = [0, 0, 0]
+        self.front_HUB: list[float] = [0, 0, 0]
+        self.rear_HUB: list[float] = [0, 0, 0]
         self.input = INPUT_DIR
         self.output = OUTPUT_DIR
         self.message = []
@@ -66,6 +69,7 @@ class Viewer(QMainWindow):
         file_menu = menubar.addMenu("&File")
         dwb_selection_menu = menubar.addMenu("&DWB Selection")
         strut_selection_menu = menubar.addMenu("&STRUT Selection")
+        susp_selection_menu = menubar.addMenu("&Suspension Selection")
         wing_selection_menu = menubar.addMenu("&Wing Selection")
         export_menu = menubar.addMenu("&Export")
         self.addToolBar(toolbar)
@@ -80,18 +84,25 @@ class Viewer(QMainWindow):
         step_import_button = QAction("Import STEP Files", self)
         step_import_button.triggered.connect(self.import_step)
         file_menu.addAction(step_import_button)
+
         front_dwb_button = QAction("Select Front DWB", self)
         front_dwb_button.triggered.connect(self.select_front_DWB)
         dwb_selection_menu.addAction(front_dwb_button)
         rear_dwb_button = QAction("Select Rear DWB", self)
         rear_dwb_button.triggered.connect(self.select_rear_DWB)
         dwb_selection_menu.addAction(rear_dwb_button)
+
         front_strut_button = QAction("Select Front Strut", self)
         front_strut_button.triggered.connect(self.select_front_STRUT)
         strut_selection_menu.addAction(front_strut_button)
         rear_strut_button = QAction("Select Rear DWB", self)
         rear_strut_button.triggered.connect(self.select_rear_STRUT)
         strut_selection_menu.addAction(rear_strut_button)
+
+        track_button = QAction("Get Track Width", self)
+        track_button.triggered.connect(self.select_track)
+        susp_selection_menu.addAction(track_button)
+
         front_wing_button = QAction("Select Front Wing", self)
         front_wing_button.triggered.connect(self.select_front_wing)
         wing_selection_menu.addAction(front_wing_button)
@@ -101,6 +112,7 @@ class Viewer(QMainWindow):
         rear_wing_button = QAction("Select Rear Wing", self)
         rear_wing_button.triggered.connect(self.select_rear_wing)
         wing_selection_menu.addAction(rear_wing_button)
+
         save_selection_button = QAction("Save (Current) Selection", self)
         save_selection_button.triggered.connect(self.save_selection)
         toolbar.addAction(save_selection_button)
@@ -207,6 +219,14 @@ class Viewer(QMainWindow):
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_susp)
 
+    def select_track(self):
+        self.isSelecting = True
+        self.isTrack = True
+        self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)", "Please Save Selection"]
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        self.display.register_select_callback(self.on_select_track)
+
     def select_front_wing(self):
         self.isSelecting = True
         self.isFrontWing = True
@@ -240,8 +260,11 @@ class Viewer(QMainWindow):
             self.select_message.setText("No Selection")
             if self.isFrontWing or self.isBodyWing or self.isRearWing:
                 self.display.unregister_callback(self.on_select_wing)
+            elif self.isTrack:
+                self.display.unregister_callback(self.on_select_track)
             else:
                 self.display.unregister_callback(self.on_select_susp)
+            self.isTrack = False
             self.isFrontWing = False
             self.isBodyWing = False
             self.isRearWing = False
@@ -256,11 +279,14 @@ class Viewer(QMainWindow):
         if self.isSelecting:
             if self.isFrontWing or self.isBodyWing or self.isRearWing:
                 self.display.unregister_callback(self.on_select_wing)
+            elif self.isTrack:
+                self.display.unregister_callback(self.on_select_track)
             else:
                 self.display.unregister_callback(self.on_select_susp)
             self.isSelecting = False
         self.isHub = False
         self.isRod = False
+        self.isTrack = False
         self.isFront = True
         self.isFrontWing = False
         self.isBodyWing = False
@@ -284,10 +310,16 @@ class Viewer(QMainWindow):
                     vertices_coord.append([p.X(), p.Y(), p.Z()])
                 center = get_center_point(vertices_coord)
                 self.curHub = [center.X(), center.Y(), center.Z()]
+                camber = calculate_camber(self.curHub)
                 if self.isFront:
                     self.front_sus_data.add_point(center.X(), center.Y(), center.Z())
+                    self.front_HUB = self.curHub.copy()
+                    self.front_sus_data.static_camber = camber
                 else:
                     self.rear_sus_data.add_point(center.X(), center.Y(), center.Z())
+                    self.rear_HUB = self.curHub.copy()
+                    self.front_sus_data.wheelbase = get_distance(self.front_HUB, self.curHub)
+                    self.rear_sus_data.static_camber = camber
                 self.isRod = True
                 self.isHub = False
             self.select_message.setText(self.message[self.message_idx])
@@ -304,11 +336,37 @@ class Viewer(QMainWindow):
                 if self.isFront:
                     self.front_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.front_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+                    if self.front_sus_data.isDWB and self.message_idx == 6:
+                        self.front_sus_data.toe_out = get_length(vertices_coord)
+                    elif self.message_idx == 5:
+                        self.front_sus_data.toe_out = get_length(vertices_coord)
                 else:
                     self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
+                    if self.rear_sus_data.isDWB and self.message_idx == 6:
+                        self.rear_sus_data.toe_out = get_length(vertices_coord)
+                    elif self.message_idx == 5:
+                        self.rear_sus_data.toe_out = get_length(vertices_coord)
             self.select_message.setText(self.message[self.message_idx])
             self.message_idx += 1
+
+    def on_select_track(self, shapes, *kwargs):
+        for shape in shapes:
+            t = TopologyExplorer(shape)
+            vertices_shapes = t.vertices()
+            vertices_coord = []
+            for vertex in vertices_shapes:
+                p = BRep_Tool.Pnt(vertex)
+                vertices_coord.append([p.X(), p.Y(), p.Z()])
+            center = get_center_point(vertices_coord)
+            if self.message_idx == 1:
+                distance = get_distance([center.X(), center.Y(), center.Z()], self.front_HUB)
+                self.front_sus_data.track_width = distance
+            elif self.message_idx == 2:
+                distance = get_distance([center.X(), center.Y(), center.Z()], self.rear_HUB)
+                self.rear_sus_data.track_width = distance
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
 
     def on_select_wing(self, shapes, *kwargs):
         """
@@ -412,3 +470,19 @@ def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
         total_y += vertex[1]
         total_z += vertex[2]
     return gp_Pnt(total_x / length, total_y / length, total_z / length)
+
+def get_distance(point1: list[float], point2: list[float]) -> float:
+    distance = math.sqrt(math.pow(point1[0] - point2[0], 2) + math.pow(point1[1] - point2[1], 2) + math.pow(point1[2] - point2[2], 2))
+    return round(distance / 1000, 2)
+
+def get_length(vertices: list[list[float]]) -> float:
+    max_dist = -1
+    for a, b in combinations(vertices, 2):
+        dist = math.dist(a, b)
+        if dist > max_dist:
+            max_dist = dist
+    return round(max_dist / 1000, 2)
+
+def calculate_camber(wheel_hub: list[float]) -> float:
+    degrees = math.acos((wheel_hub[1])/math.sqrt(math.pow(wheel_hub[0], 2) + math.pow(wheel_hub[1],2) + math.pow(wheel_hub[2], 2)))
+    return round(degrees, 2)

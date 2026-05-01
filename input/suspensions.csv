@@ -1,14 +1,11 @@
 Name,FRONT,REAR,HEAVE_FRONT
-wheelbase,2.875,"",0
+heave,,,0
 front_weight,0.5048913,,
 ARB_stiffness,113832,7005,
 cg_wheel_distance,-0.09905,-0.09905,
-track_width,1.584,1.584,
 push_rod,0.1,0.09,0
 sprung_mass,59,59,
 rim_offset,0.0,0.0,
-toe_out,0.00013,0.003,
-static_camber,-0.6,-1.0,
 spring_rate,46700,46500,0
 progressive_spring_rate,15000,15000,0
 bump_stop_spring_rate,100000,10000,0
