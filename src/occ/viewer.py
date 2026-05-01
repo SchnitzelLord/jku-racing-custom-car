@@ -3,6 +3,8 @@ import os
 import random
 from itertools import combinations
 from pathlib import Path
+
+import numpy as np
 from OCC.Display.backend import load_backend
 from src.occ.wing_pos_data import OccWingData
 
@@ -310,7 +312,7 @@ class Viewer(QMainWindow):
                     vertices_coord.append([p.X(), p.Y(), p.Z()])
                 center = get_center_point(vertices_coord)
                 self.curHub = [center.X(), center.Y(), center.Z()]
-                camber = calculate_camber(self.curHub)
+                camber = calculate_camber(vertices_coord, self.curHub)
                 if self.isFront:
                     self.front_sus_data.add_point(center.X(), center.Y(), center.Z())
                     self.front_HUB = self.curHub.copy()
@@ -483,6 +485,17 @@ def get_length(vertices: list[list[float]]) -> float:
             max_dist = dist
     return round(max_dist / 1000, 2)
 
-def calculate_camber(wheel_hub: list[float]) -> float:
-    degrees = math.acos((wheel_hub[1])/math.sqrt(math.pow(wheel_hub[0], 2) + math.pow(wheel_hub[1],2) + math.pow(wheel_hub[2], 2)))
+def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
+    for vertex in vertices:
+        vertex[0] -= center[0]
+        vertex[1] -= center[1]
+        vertex[2] -= center[2]
+    vertex_array = np.array(vertices)
+    convolution = np.cov(vertex_array.T)
+    eigenvalues, eigenvectors = np.linalg.eigh(convolution)
+    wheel_axis = eigenvectors[:, np.argmax(eigenvalues)]
+    degrees = math.acos((wheel_axis[1])/math.sqrt(math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1],2) + math.pow(wheel_axis[2], 2)))
+    degrees = math.degrees(degrees)
+    print(degrees)
     return round(degrees, 2)
+
