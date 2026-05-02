@@ -8,7 +8,10 @@
 
    .. autosummary::
    
+      calculate_camber
       get_center_point
+      get_distance
+      get_length
       get_points
    
    .. rubric:: Classes

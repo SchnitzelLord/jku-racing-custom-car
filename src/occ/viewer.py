@@ -224,7 +224,8 @@ class Viewer(QMainWindow):
     def select_track(self):
         self.isSelecting = True
         self.isTrack = True
-        self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)", "Please Save Selection"]
+        self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)",
+                        "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_track)
@@ -445,7 +446,7 @@ def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list
         if cur_distance > max_distance:
             max_distance = cur_distance
             max_point = list(vertex)
-    min_point[0] = min_point[0] / 1000 # needs to be inverted, since ac expects x to be in the opposite direction
+    min_point[0] = min_point[0] / 1000  # needs to be inverted, since ac expects x to be in the opposite direction
     min_point[1] = min_point[1] / 1000
     min_point[2] = min_point[2] / 1000
     max_point[0] = max_point[0] / 1000
@@ -473,11 +474,27 @@ def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
         total_z += vertex[2]
     return gp_Pnt(total_x / length, total_y / length, total_z / length)
 
+
 def get_distance(point1: list[float], point2: list[float]) -> float:
-    distance = math.sqrt(math.pow(point1[0] - point2[0], 2) + math.pow(point1[1] - point2[1], 2) + math.pow(point1[2] - point2[2], 2))
+    """
+    Calculates the distance between two points.
+
+    :param point1: The first point
+    :param point2: The second point
+    :return: The absolute distance between the two points.
+    """
+    distance = math.sqrt(
+        math.pow(point1[0] - point2[0], 2) + math.pow(point1[1] - point2[1], 2) + math.pow(point1[2] - point2[2], 2))
     return round(distance / 1000, 2)
 
+
 def get_length(vertices: list[list[float]]) -> float:
+    """
+    Gets the length of a shape by calculating the maximum distance between two points.
+
+    :param vertices: The shape represented as a list of vertices. Each vertex is again a list of coordinates.
+    :return: The length of the given shape.
+    """
     max_dist = -1
     for a, b in combinations(vertices, 2):
         dist = math.dist(a, b)
@@ -485,7 +502,15 @@ def get_length(vertices: list[list[float]]) -> float:
             max_dist = dist
     return round(max_dist / 1000, 2)
 
+
 def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
+    """
+    Calculates the static camber of a wheel based on its vertices.
+
+    :param vertices: The wheel given as a list of vertices. Each vertex is again a list of coordinates.
+    :param center: The center point of the wheel.
+    :return: The static camber of the wheel in relation to the y-axis, given in degrees.
+    """
     for vertex in vertices:
         vertex[0] -= center[0]
         vertex[1] -= center[1]
@@ -494,8 +519,8 @@ def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
     convolution = np.cov(vertex_array.T)
     eigenvalues, eigenvectors = np.linalg.eigh(convolution)
     wheel_axis = eigenvectors[:, np.argmax(eigenvalues)]
-    degrees = math.acos((wheel_axis[1])/math.sqrt(math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1],2) + math.pow(wheel_axis[2], 2)))
+    degrees = math.acos((wheel_axis[1]) / math.sqrt(
+        math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1], 2) + math.pow(wheel_axis[2], 2)))
     degrees = math.degrees(degrees)
     print(degrees)
     return round(degrees, 2)
-

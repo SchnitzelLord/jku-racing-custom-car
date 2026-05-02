@@ -273,7 +273,7 @@
 <td><p>Calculates the distance between two points.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#src.occ.steer_calculator.find_steering_angle" title="src.occ.steer_calculator.find_steering_angle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_steering_angle</span></code></a>(tyre_top, tyre_bottom, ...)</p></td>
-<td><p>Calculates the best steering angle.</p></td>
+<td><p>Calculates the best steering angle using Rodrigues' rotation formula.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#src.occ.steer_calculator.normalize" title="src.occ.steer_calculator.normalize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize</span></code></a>(v)</p></td>
 <td><p>Normalizes the given vector.</p></td>
@@ -326,7 +326,7 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="src.occ.steer_calculator.find_steering_angle">
 <span class="sig-name descname"><span class="pre">find_steering_angle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tyre_top</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tyre_bottom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steer_tyre</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steer_car</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rack_move</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#src.occ.steer_calculator.find_steering_angle" title="Link to this definition">¶</a></dt>
-<dd><p>Calculates the best steering angle.</p>
+<dd><p>Calculates the best steering angle using Rodrigues’ rotation formula.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
