@@ -21,7 +21,7 @@ from OCC.Extend.TopologyUtils import TopologyExplorer
 from src.occ.step_reader import read_step_files
 from src.parser import Parser
 from src.template_copier import Template
-from src.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR, ROOT_DIR
+from src.file_management import INPUT_DIR, OUTPUT_DIR, TEMPLATE_DIR, ROOT_DIR, RESOURCES_DIR
 from src.occ.occ_data import OccSusData
 
 
@@ -56,7 +56,7 @@ class Viewer(QMainWindow):
 
         # Setup Qt window
         self.setWindowTitle("JKU AC Custom Car")
-        self.setWindowIcon(QIcon(os.path.join(ROOT_DIR, "src", "resources", "icon_alt.ico")))
+        self.setWindowIcon(QIcon(os.path.join(RESOURCES_DIR, "icon_alt.ico")))
         self.resize(1280, 720)
 
         # Setup Viewer
