@@ -68,7 +68,6 @@ class CarData:
                         self.pickup_rear_height = float(row[1])
                     case _:
                         pass
-        # calculate inertia
         return self
 
     def parse_tyre_data(self, filename: Path):

@@ -30,7 +30,7 @@ def distance(a, b):
 
 def rotate_around_axis(point, axis_point, axis_dir, angle: float):
     """
-    Mathematically rotates the given point around the given axis.
+    Mathematically rotates the given point around the given axis using Rodrigues' rotation formula.
 
     :param point: The point to be rotated.
     :type point: Numpy array.
