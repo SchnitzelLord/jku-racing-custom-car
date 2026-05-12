@@ -522,5 +522,4 @@ def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
     degrees = math.acos((wheel_axis[1]) / math.sqrt(
         math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1], 2) + math.pow(wheel_axis[2], 2)))
     degrees = math.degrees(degrees)
-    print(degrees)
     return round(degrees, 2)
