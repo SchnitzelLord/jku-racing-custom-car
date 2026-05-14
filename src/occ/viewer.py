@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 from OCC.Display.backend import load_backend
+
+from src.occ.Table import Table
 from src.occ.wing_pos_data import OccWingData
 
 # Needs to be loaded before qtViewer3d can be imported
@@ -33,6 +35,7 @@ class Viewer(QMainWindow):
         super().__init__()
 
         # Setup data
+        self.table = None
         self.front_sus_data: OccSusData = OccSusData()
         self.rear_sus_data: OccSusData = OccSusData()
         self.wing_positions: OccWingData = OccWingData()
@@ -76,6 +79,9 @@ class Viewer(QMainWindow):
         export_menu = menubar.addMenu("&Export")
         self.addToolBar(toolbar)
 
+        input_button = QAction("Define Input Values", self)
+        input_button.triggered.connect(self.open_table)
+        file_menu.addAction(input_button)
         select_input_button = QAction("Select Input Directory", self)
         select_input_button.triggered.connect(self.select_input)
         file_menu.addAction(select_input_button)
@@ -131,7 +137,6 @@ class Viewer(QMainWindow):
         self.status_bar.addPermanentWidget(self.select_message)
 
         # Setup Selection
-        #self.display.register_select_callback(self.on_select_susp)
         self.display.SetSelectionModeFace()  # Does not do anything since (for some reason) it always stays in shape selection mode
 
     def showEvent(self, event):
@@ -153,6 +158,13 @@ class Viewer(QMainWindow):
         self.rear_sus_data.set_values("rear")
         self.wing_positions.set_values()
         data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data, self.wing_positions)
+
+    def open_table(self):
+        """
+        Creates a Table class object used to define the physics input values of the car in the GUI.
+        """
+        self.table = Table(INPUT_DIR)
+        self.table.show()
 
     def import_step(self):
         """
