@@ -1,5 +1,5 @@
 Name,Value
-ABS,True
+ABS,False
 ABS_slip_ratio_limit,0.13
 ABS_active_at_start,True
 TC,False

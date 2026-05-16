@@ -96,7 +96,7 @@ class CarData:
         data_path = output_path / "data"
         self.write_general_data(data_path, front_sus_data)
         write_aero_data(self.aero_data, data_path, wing_positions)
-        write_battery_data(self.battery_data, data_path)
+        #write_battery_data(self.battery_data, data_path)
         write_brake_data(self.brake_data, data_path)
         write_drivetrain_data(self.drivetrain_data, data_path)
         write_electronics_data(self.electronics_data, data_path)

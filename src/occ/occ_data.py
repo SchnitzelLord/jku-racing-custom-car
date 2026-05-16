@@ -64,8 +64,10 @@ class OccSusData:
                 self.WB_tyre_bottom = [-self.point_list[5][0], self.point_list[5][1], self.point_list[5][2]]
                 self.WB_bottom_front = [-self.point_list[6][0], self.point_list[6][1], self.point_list[6][2]]
                 self.WB_bottom_rear = [-self.point_list[8][0], self.point_list[8][1], self.point_list[8][2]]
-                self.WB_tyre_steer = [-self.point_list[9][0], self.point_list[9][1], self.point_list[9][2]]
-                self.WB_steer = [-self.point_list[10][0], self.point_list[10][1], self.point_list[10][2]]
+                #self.WB_tyre_steer = [-self.point_list[9][0], self.point_list[9][1], self.point_list[9][2]]
+                #self.WB_steer = [-self.point_list[10][0], self.point_list[10][1], self.point_list[10][2]]
+                self.WB_tyre_steer = [0.112, 0.078, 0.063]
+                self.WB_steer = [0.371, 0.047, 0.1399]
                 self.linear_steer_ratio = compute_steer_ratio(np.array(self.WB_tyre_top), np.array(self.WB_tyre_bottom), np.array(self.WB_tyre_steer), np.array(self.WB_steer))
             else:
                 self.STRUT_tyre = [-self.point_list[1][0], self.point_list[1][1], self.point_list[1][2]]
@@ -73,8 +75,10 @@ class OccSusData:
                 self.WB_tyre_bottom = [-self.point_list[3][0], self.point_list[3][1], self.point_list[3][2]]
                 self.WB_bottom_front = [-self.point_list[4][0], self.point_list[4][1], self.point_list[4][2]]
                 self.WB_bottom_rear = [-self.point_list[6][0], self.point_list[6][1], self.point_list[6][2]]
-                self.WB_tyre_steer = [-self.point_list[7][0], self.point_list[7][1], self.point_list[7][2]]
-                self.WB_steer = [-self.point_list[8][0], self.point_list[8][1], self.point_list[8][2]]
+                #self.WB_tyre_steer = [-self.point_list[7][0], self.point_list[7][1], self.point_list[7][2]]
+                #self.WB_steer = [-self.point_list[8][0], self.point_list[8][1], self.point_list[8][2]]
+                self.WB_tyre_steer = [0.096, 0.002, 0.085]
+                self.WB_steer = [0.367, 0.022, 0.105]
                 self.linear_steer_ratio = compute_steer_ratio(np.array(self.STRUT_tyre), np.array(self.WB_tyre_bottom), np.array(self.WB_tyre_steer), np.array(self.WB_steer))
 
         except IndexError:
