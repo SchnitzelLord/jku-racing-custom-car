@@ -79,7 +79,7 @@ def parse_tyre_data(filename: Path, cur_column: int) -> TyreData:
                 case 'radius_tyre':
                     data.radius_tyre = float(row[cur_column])
                 case 'radius_rim':
-                    data.radius_rim = float(row[cur_column]) + 2.54 # add 1 inch = 2.54 cm
+                    data.radius_rim = float(row[cur_column]) + 0.06
                 case 'inertia':
                     data.inertia = float(row[cur_column])
                 case 'damping_rate':

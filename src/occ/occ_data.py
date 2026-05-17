@@ -66,8 +66,8 @@ class OccSusData:
                 self.WB_bottom_rear = [-self.point_list[8][0], self.point_list[8][1], self.point_list[8][2]]
                 #self.WB_tyre_steer = [-self.point_list[9][0], self.point_list[9][1], self.point_list[9][2]]
                 #self.WB_steer = [-self.point_list[10][0], self.point_list[10][1], self.point_list[10][2]]
-                self.WB_tyre_steer = [0.112, 0.078, 0.063]
-                self.WB_steer = [0.371, 0.047, 0.1399]
+                self.WB_tyre_steer = [0.112, -0.078, -0.063]
+                self.WB_steer = [0.371, -0.047, -0.1399]
                 self.linear_steer_ratio = compute_steer_ratio(np.array(self.WB_tyre_top), np.array(self.WB_tyre_bottom), np.array(self.WB_tyre_steer), np.array(self.WB_steer))
             else:
                 self.STRUT_tyre = [-self.point_list[1][0], self.point_list[1][1], self.point_list[1][2]]

@@ -8,6 +8,7 @@ import numpy as np
 from OCC.Display.backend import load_backend
 
 from src.occ.Table import Table
+from src.occ.helper import SelectState
 from src.occ.wing_pos_data import OccWingData
 
 # Needs to be loaded before qtViewer3d can be imported
@@ -40,6 +41,7 @@ class Viewer(QMainWindow):
         self.rear_sus_data: OccSusData = OccSusData()
         self.wing_positions: OccWingData = OccWingData()
         # booleans that describe the current selection state
+        self.selection_state = SelectState.NONE
         self.isSelecting = False
         self.isHub: bool = False
         self.isRod: bool = False
@@ -52,6 +54,7 @@ class Viewer(QMainWindow):
         self.curHub: list[float] = [0, 0, 0]
         self.front_HUB: list[float] = [0, 0, 0]
         self.rear_HUB: list[float] = [0, 0, 0]
+        self.wing_origin: list[float] = [0, 0, 0]
         self.input = INPUT_DIR
         self.output = OUTPUT_DIR
         self.message = []
@@ -156,7 +159,7 @@ class Viewer(QMainWindow):
         data = parser.parse_car_data()
         self.front_sus_data.set_values("front")
         self.rear_sus_data.set_values("rear")
-        self.wing_positions.set_values()
+        self.wing_positions.set_values(self.wing_origin)
         data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data, self.wing_positions)
 
     def open_table(self):
@@ -175,11 +178,22 @@ class Viewer(QMainWindow):
         files = read_step_files(os.path.join(INPUT_DIR, "step"))
         self.display.EraseAll()
         # Splits each object up into separate shapes to make selection easier
+        total_x = 0
+        total_y = 0
+        total_z = 0
+        total = 0
         for file in files:
             t = TopologyExplorer(file)
+            total += t.number_of_vertices()
+            for vertex in t.vertices():
+                vert = BRep_Tool.Pnt(vertex)
+                total_x += vert.X()
+                total_y += vert.Y()
+                total_z += vert.Z()
             for solid in t.solids():
                 color = Quantity_Color(random.random(), random.random(), random.random(), Quantity_TOC_RGB)
                 self.display.DisplayColoredShape(solid, color)
+        self.wing_origin = [total_x / total, total_y / total, total_z / total]
         self.display.FitAll()
         self.display.Repaint()
         self.status_bar.removeWidget(loading_widget)
