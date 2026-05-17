@@ -340,10 +340,6 @@ class Viewer(QMainWindow):
                 if self.selection_state == SelectState.FRONT_ROD:
                     self.front_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.front_sus_data.add_point(points[1][0], points[1][1], points[1][2])
-                    if self.front_sus_data.isDWB and self.message_idx == 6:
-                        self.front_sus_data.toe_out = get_length(vertices_coord)
-                    elif self.message_idx == 5:
-                        self.front_sus_data.toe_out = get_length(vertices_coord)
                 else:
                     self.rear_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.rear_sus_data.add_point(points[1][0], points[1][1], points[1][2])
@@ -522,5 +518,5 @@ def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
     wheel_axis = eigenvectors[:, np.argmax(eigenvalues)]
     degrees = math.acos((wheel_axis[1]) / math.sqrt(
         math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1], 2) + math.pow(wheel_axis[2], 2)))
-    degrees = math.degrees(degrees)
+    degrees = -math.degrees(degrees)
     return round(degrees, 2)

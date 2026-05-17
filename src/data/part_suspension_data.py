@@ -12,22 +12,7 @@ class PartSuspensionData:
         self.push_rod_length_meter: float = 0.0
         self.sprung_mass_kg: float = 0.0
         self.rim_offset_meter: float = 0.0
-        # WB specific data
-        self.WB_top_front: list[float] = []
-        self.WB_top_rear: list[float] = []
-
-        self.WB_bottom_front: list[float] = []
-        self.WB_bottom_rear: list[float] = []
-        # WB specific data
-        self.WB_tyre_top: list[float] = []
-
-        self.WB_tyre_bottom: list[float] = []
-        self.WB_steer: list[float] = []
-        self.WB_tyre_steer: list[float] = []
-        # STRUT specific data
-        self.STRUT_car: list[float] = []
-        self.STRUT_tyre: list[float] = []
-
+        self.toe_out: float = 0.0
         self.spring_rate_Nm: float = 0.0 # wheel rate stiffness
         self.progressive_spring_rate_Nm: float = 1.0
         self.bump_stop_spring_rate_Nm: float = 0.0

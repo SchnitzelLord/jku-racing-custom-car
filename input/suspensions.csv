@@ -7,7 +7,7 @@ track_width,1.10,1.10,
 push_rod,0.1,0.09,0
 sprung_mass,20,20,
 rim_offset,0.0,0.0,
-toe_out,0.279,0.279,
+toe_out,0.003,0.003,
 static_camber,-2.5,-2.5,
 spring_rate,48000,92000,0
 progressive_spring_rate,15000,15000,0

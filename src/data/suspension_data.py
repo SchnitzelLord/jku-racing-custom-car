@@ -56,6 +56,9 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                 case 'rim_offset':
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
+                case 'toe_out':
+                    data.front_suspension.toe_out = float(row[1])
+                    data.back_suspension.toe_out = float(row[2])
                 case 'spring_rate':
                     data.front_suspension.spring_rate_Nm = float(row[1])
                     data.back_suspension.spring_rate_Nm = float(row[2])
@@ -188,7 +191,7 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
             HUB_MASS={data.sprung_mass_kg}
             RIM_OFFSET={data.rim_offset_meter}
 {dwb_strut_string}
-            TOE_OUT={sus_data.toe_out}
+            TOE_OUT={data.toe_out}
             STATIC_CAMBER={sus_data.static_camber}
             SPRING_RATE={data.spring_rate_Nm}
             PROGRESSIVE_SPRING_RATE={data.progressive_spring_rate_Nm}
