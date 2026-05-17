@@ -200,10 +200,8 @@ class Viewer(QMainWindow):
         self.status_bar.showMessage("Loaded all STEP files", 4000)
 
     def select_front_DWB(self):
-        self.isSelecting = True
         self.front_sus_data.isDWB = True
-        self.isHub = True
-        self.isFront = True
+        self.selection_state = SelectState.FRONT_HUB
         self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Top Front Rod (Front Left)",
                         "Please Select Top Rear Rod (Front Left)", "Please Select Bottom Front Rod (Front Left)",
                         "Please Select Bottom Rear Rod (Front Left)", "Please Select Steer Rod (Front Left)",
@@ -213,10 +211,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_DWB(self):
-        self.isSelecting = True
         self.rear_sus_data.isDWB = True
-        self.isHub = True
-        self.isFront = False
+        self.selection_state = SelectState.REAR_HUB
         self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Top Front Rod (Rear Left)",
                         "Please Select Top Rear Rod (Rear Left)", "Please Select Bottom Front Rod (Rear Left)",
                         "Please Select Bottom Rear Rod (Rear Left)", "Please Select Steer Rod (Rear Left)",
@@ -226,9 +222,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_front_STRUT(self):
-        self.isSelecting = True
-        self.isHub = True
-        self.isFront = True
+        self.selection_state = SelectState.FRONT_HUB
         self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Strut Rod (Front Left)",
                         "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)",
                         "Please Select Steer Rod (Front Left)", "Please Save Selection"]
@@ -237,9 +231,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_STRUT(self):
-        self.isSelecting = True
-        self.isHub = True
-        self.isFront = False
+        self.selection_state = SelectState.REAR_HUB
         self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Strut Rod (Rear Left)",
                         "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)",
                         "Please Select Steer Rod (Rear Left)", "Please Save Selection"]
@@ -248,8 +240,7 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_track(self):
-        self.isSelecting = True
-        self.isTrack = True
+        self.selection_state = SelectState.TRACK
         self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)",
                         "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -257,47 +248,37 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_track)
 
     def select_front_wing(self):
-        self.isSelecting = True
-        self.isFrontWing = True
+        self.selection_state = SelectState.FRONT_WING
         self.message = ["Please Select Front Wing", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
     def select_body_wing(self):
-        self.isSelecting = True
-        self.isBodyWing = True
+        self.selection_state = SelectState.BODY_WING
         self.message = ["Please Select Body Wing", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
     def select_rear_wing(self):
-        self.isSelecting = True
-        self.isRearWing = True
+        self.selection_state = SelectState.REAR_WING
         self.message = ["Please Select Rear Wing", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
     def save_selection(self):
-        if self.isSelecting:
-            self.isHub = False
-            self.isRod = False
-            self.isFront = False
+        if self.selection_state != SelectState.NONE:
             self.message_idx = 0
             self.select_message.setText("No Selection")
-            if self.isFrontWing or self.isBodyWing or self.isRearWing:
+            if self.selection_state == SelectState.FRONT_WING or self.selection_state == SelectState.BODY_WING or self.selection_state == SelectState.REAR_WING:
                 self.display.unregister_callback(self.on_select_wing)
-            elif self.isTrack:
+            elif self.selection_state == SelectState.TRACK:
                 self.display.unregister_callback(self.on_select_track)
             else:
                 self.display.unregister_callback(self.on_select_susp)
-            self.isTrack = False
-            self.isFrontWing = False
-            self.isBodyWing = False
-            self.isRearWing = False
-            self.isSelecting = False
+            self.selection_state = SelectState.NONE
 
     def reset_data(self):
         self.front_sus_data = OccSusData()
@@ -305,21 +286,15 @@ class Viewer(QMainWindow):
         self.curHub = [0, 0, 0]
         self.message_idx = 0
         self.select_message.setText("No Selection")
-        if self.isSelecting:
-            if self.isFrontWing or self.isBodyWing or self.isRearWing:
+        if self.selection_state != SelectState.NONE:
+            if self.selection_state == SelectState.FRONT_WING or self.selection_state == SelectState.BODY_WING or self.selection_state == SelectState.REAR_WING:
                 self.display.unregister_callback(self.on_select_wing)
-            elif self.isTrack:
+            elif self.selection_state == SelectState.TRACK:
                 self.display.unregister_callback(self.on_select_track)
             else:
                 self.display.unregister_callback(self.on_select_susp)
-            self.isSelecting = False
-        self.isHub = False
-        self.isRod = False
-        self.isTrack = False
-        self.isFront = True
-        self.isFrontWing = False
-        self.isBodyWing = False
-        self.isRearWing = False
+        self.selection_state = SelectState.NONE
+
 
     def on_select_susp(self, shapes, *kwargs):
         """
@@ -329,7 +304,7 @@ class Viewer(QMainWindow):
         :param shapes: The selected shape as a list of TopoDS_Shape.
         :param kwargs: Arguments passed through selection callback. These are not used.
         """
-        if self.isHub:
+        if self.selection_state == SelectState.FRONT_HUB or self.selection_state == SelectState.REAR_HUB:
             for shape in shapes:
                 t = TopologyExplorer(shape)
                 vertices_shapes = t.vertices()
@@ -340,20 +315,20 @@ class Viewer(QMainWindow):
                 center = get_center_point(vertices_coord)
                 self.curHub = [center.X(), center.Y(), center.Z()]
                 camber = calculate_camber(vertices_coord, self.curHub)
-                if self.isFront:
+                if self.selection_state == SelectState.FRONT_HUB:
                     self.front_sus_data.add_point(center.X(), center.Y(), center.Z())
                     self.front_HUB = self.curHub.copy()
                     self.front_sus_data.static_camber = camber
+                    self.selection_state = SelectState.FRONT_ROD
                 else:
                     self.rear_sus_data.add_point(center.X(), center.Y(), center.Z())
                     self.rear_HUB = self.curHub.copy()
                     self.front_sus_data.wheelbase = get_distance(self.front_HUB, self.curHub)
                     self.rear_sus_data.static_camber = camber
-                self.isRod = True
-                self.isHub = False
+                    self.selection_state = SelectState.REAR_ROD
             self.select_message.setText(self.message[self.message_idx])
             self.message_idx += 1
-        elif self.isRod:
+        elif self.selection_state == SelectState.FRONT_ROD or self.selection_state == SelectState.REAR_ROD:
             for shape in shapes:
                 t = TopologyExplorer(shape)
                 vertices_shapes = t.vertices()
@@ -362,7 +337,7 @@ class Viewer(QMainWindow):
                     p = BRep_Tool.Pnt(vertex)
                     vertices_coord.append([p.X(), p.Y(), p.Z()])
                 points = get_points(vertices_coord, self.curHub)
-                if self.isFront:
+                if self.selection_state == SelectState.FRONT_ROD:
                     self.front_sus_data.add_point(points[0][0], points[0][1], points[0][2])
                     self.front_sus_data.add_point(points[1][0], points[1][1], points[1][2])
                     if self.front_sus_data.isDWB and self.message_idx == 6:
@@ -413,15 +388,15 @@ class Viewer(QMainWindow):
                 p = BRep_Tool.Pnt(vertex)
                 vertices_coord.append([p.X(), p.Y(), p.Z()])
             center = get_center_point(vertices_coord)
-            if self.isFrontWing:
+            if self.selection_state == SelectState.FRONT_WING:
                 self.wing_positions.front_wing.append(center.X())
                 self.wing_positions.front_wing.append(center.Y())
                 self.wing_positions.front_wing.append(center.Z())
-            elif self.isBodyWing:
+            elif self.selection_state == SelectState.BODY_WING:
                 self.wing_positions.body_wing.append(center.X())
                 self.wing_positions.body_wing.append(center.Y())
                 self.wing_positions.body_wing.append(center.Z())
-            elif self.isRearWing:
+            elif self.selection_state == SelectState.REAR_WING:
                 self.wing_positions.rear_wing.append(center.X())
                 self.wing_positions.rear_wing.append(center.Y())
                 self.wing_positions.rear_wing.append(center.Z())

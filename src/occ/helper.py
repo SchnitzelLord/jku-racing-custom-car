@@ -10,3 +10,4 @@ class SelectState(Enum):
     FRONT_WING = 5
     BODY_WING = 6
     REAR_WING = 7
+    TRACK = 8
