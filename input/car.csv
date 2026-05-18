@@ -3,7 +3,7 @@ mass,275
 length,2.950
 width,1.1
 height,1.1
-steer_lock,135
+steer_lock,70
 steer_ratio,3.375
 pickup_front_height,-0.213
 pickup_rear_height,-0.213

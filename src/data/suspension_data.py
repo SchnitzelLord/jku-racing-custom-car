@@ -50,9 +50,9 @@ def parse_suspension_data(filename: Path) -> SuspensionData:
                     data.back_suspension.push_rod_length_meter = float(row[2])
                     if data.hasHeave:
                         data.heaveFront.push_rod_length_meter = float(row[3])
-                case 'sprung_mass':
-                    data.front_suspension.sprung_mass_kg = float(row[1])
-                    data.back_suspension.sprung_mass_kg = float(row[2])
+                case 'unsprung_mass':
+                    data.front_suspension.unsprung_mass_kg = float(row[1])
+                    data.back_suspension.unsprung_mass_kg = float(row[2])
                 case 'rim_offset':
                     data.front_suspension.rim_offset_meter = float(row[1])
                     data.back_suspension.rim_offset_meter = float(row[2])
@@ -188,7 +188,7 @@ def write_part_suspension_data(data: PartSuspensionData, output_path: Path, posi
             BASEY={data.cg_wheel_distance_meter}
             TRACK={sus_data.track_width}
             ROD_LENGTH={data.push_rod_length_meter}
-            HUB_MASS={data.sprung_mass_kg}
+            HUB_MASS={data.unsprung_mass_kg}
             RIM_OFFSET={data.rim_offset_meter}
 {dwb_strut_string}
             TOE_OUT={data.toe_out}

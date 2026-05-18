@@ -10,7 +10,7 @@ class PartSuspensionData:
         self.type: str = ''
         self.cg_wheel_distance_meter: float = 0.0
         self.push_rod_length_meter: float = 0.0
-        self.sprung_mass_kg: float = 0.0
+        self.unsprung_mass_kg: float = 0.0
         self.rim_offset_meter: float = 0.0
         self.toe_out: float = 0.0
         self.spring_rate_Nm: float = 0.0 # wheel rate stiffness

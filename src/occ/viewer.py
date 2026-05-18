@@ -40,16 +40,9 @@ class Viewer(QMainWindow):
         self.front_sus_data: OccSusData = OccSusData()
         self.rear_sus_data: OccSusData = OccSusData()
         self.wing_positions: OccWingData = OccWingData()
-        # booleans that describe the current selection state
+        # variables that describe the current states of the selection
         self.selection_state = SelectState.NONE
-        self.isSelecting = False
-        self.isHub: bool = False
-        self.isRod: bool = False
-        self.isTrack: bool = False
-        self.isFront: bool = True
-        self.isFrontWing: bool = False
-        self.isBodyWing: bool = False
-        self.isRearWing: bool = False
+        self.values_set = False
 
         self.curHub: list[float] = [0, 0, 0]
         self.front_HUB: list[float] = [0, 0, 0]
@@ -157,9 +150,11 @@ class Viewer(QMainWindow):
         template.copy_car_template_to_output()
         parser = Parser(self.input, template.output)
         data = parser.parse_car_data()
-        self.front_sus_data.set_values("front")
-        self.rear_sus_data.set_values("rear")
-        self.wing_positions.set_values(self.wing_origin)
+        if not self.values_set:
+            self.front_sus_data.set_values("front")
+            self.rear_sus_data.set_values("rear")
+            self.wing_positions.set_values(self.wing_origin)
+            self.values_set = True
         data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data, self.wing_positions)
 
     def open_table(self):
@@ -294,6 +289,7 @@ class Viewer(QMainWindow):
             else:
                 self.display.unregister_callback(self.on_select_susp)
         self.selection_state = SelectState.NONE
+        self.values_set = False
 
 
     def on_select_susp(self, shapes, *kwargs):
@@ -500,7 +496,7 @@ def get_length(vertices: list[list[float]]) -> float:
     return round(max_dist / 1000, 2)
 
 
-def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
+def calculate_camber(vertices: list[list[float]], center: list[float]) -> float: #bad
     """
     Calculates the static camber of a wheel based on its vertices.
 
@@ -516,6 +512,8 @@ def calculate_camber(vertices: list[list[float]], center: list[float]) -> float:
     convolution = np.cov(vertex_array.T)
     eigenvalues, eigenvectors = np.linalg.eigh(convolution)
     wheel_axis = eigenvectors[:, np.argmax(eigenvalues)]
+    if wheel_axis[1] < 0:
+        wheel_axis = -wheel_axis
     degrees = math.acos((wheel_axis[1]) / math.sqrt(
         math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1], 2) + math.pow(wheel_axis[2], 2)))
     degrees = -math.degrees(degrees)

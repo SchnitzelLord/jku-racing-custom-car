@@ -12,16 +12,17 @@ def get_root():
         return Path(__file__).resolve().parent.parent
 
 def get_resources_dir(relative_path: Path):
-    try:
-        base_path = Path(sys._MEIPASS)
-    except AttributeError:
-        base_path = Path(os.path.abspath("."))
+    if getattr(sys, 'frozen', False):
+        # Running as EXE
+        return ROOT_DIR / "_internal" / "resources"
+    else:
+        # Running as script
+        return relative_path / "src" / "resources"
 
-    return base_path / relative_path
 ROOT_DIR = get_root()
 
 # commonly used folders
 INPUT_DIR = ROOT_DIR / "input"
 OUTPUT_DIR = ROOT_DIR / "output"
 TEMPLATE_DIR = ROOT_DIR / "template"
-RESOURCES_DIR = get_resources_dir(ROOT_DIR / "src" / "resources")
+RESOURCES_DIR = get_resources_dir(ROOT_DIR)
