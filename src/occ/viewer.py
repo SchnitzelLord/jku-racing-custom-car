@@ -258,7 +258,7 @@ class Viewer(QMainWindow):
 
     def select_rear_wing(self):
         self.selection_state = SelectState.REAR_WING
-        self.message = ["Please Select The Rear-Most Rear Wing Blade", "Please Save Selection"]
+        self.message = ["Please Select The Front-Most Rear Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
