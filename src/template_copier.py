@@ -1,4 +1,5 @@
 import datetime
+import os
 from pathlib import Path
 from shutil import copytree
 from os.path import exists
@@ -8,7 +9,7 @@ class Template:
     This class is responsible for taking the predefined car template and copying it into the output directory.
     """
 
-    def __init__(self, source: Path = '../template', output: Path = '../output'):
+    def __init__(self, source: Path = Path('../template'), output: Path = Path('../output')):
         """
         Creates a new Template object that copies everything from the given input to the given output directory. If none are given, the default locations are used.
 
@@ -24,7 +25,6 @@ class Template:
         If a folder called "JKU_Car" already exists, a new one with the current timestamp will be created and used.
         """
         if exists(self.output):
-            date = datetime.datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-            self.output = Path(self.output.__str__() + '_' + date)
+            os.remove(self.output)
         copytree(self.source, self.output)
 
