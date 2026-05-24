@@ -244,21 +244,21 @@ class Viewer(QMainWindow):
 
     def select_front_wing(self):
         self.selection_state = SelectState.FRONT_WING
-        self.message = ["Please Select Front Wing", "Please Save Selection"]
+        self.message = ["Please Select The Front-Most Front Left Wing Blade", "Please Select The Front-Most Front Right Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
     def select_body_wing(self):
         self.selection_state = SelectState.BODY_WING
-        self.message = ["Please Select Body Wing", "Please Save Selection"]
+        self.message = ["Please Select The Left Body Wing Blade","Please Select The Right Body Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
     def select_rear_wing(self):
         self.selection_state = SelectState.REAR_WING
-        self.message = ["Please Select Rear Wing", "Please Save Selection"]
+        self.message = ["Please Select The Rear-Most Rear Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
@@ -380,7 +380,8 @@ class Viewer(QMainWindow):
                 p = BRep_Tool.Pnt(vertex)
                 vertices_coord.append([p.X(), p.Y(), p.Z()])
             center = get_center_point(vertices_coord)
-            if self.selection_state == SelectState.FRONT_WING:
+            self.wing_positions.point_list.append([center.X(), center.Y(), center.Z()])
+            """if self.selection_state == SelectState.FRONT_WING:
                 self.wing_positions.front_wing.append(center.X())
                 self.wing_positions.front_wing.append(center.Y())
                 self.wing_positions.front_wing.append(center.Z())
@@ -391,7 +392,7 @@ class Viewer(QMainWindow):
             elif self.selection_state == SelectState.REAR_WING:
                 self.wing_positions.rear_wing.append(center.X())
                 self.wing_positions.rear_wing.append(center.Y())
-                self.wing_positions.rear_wing.append(center.Z())
+                self.wing_positions.rear_wing.append(center.Z())"""
             self.select_message.setText(self.message[self.message_idx])
             self.message_idx += 1
 
