@@ -2,7 +2,7 @@ Name,Value
 bhp,118
 altitude_sensitivity,0
 inertia,0.02
-rev_limiter,15000
+rev_limiter,20000
 rev_limiter_frequency,250
 idle_rpm,0
 coast_rpm,20000
