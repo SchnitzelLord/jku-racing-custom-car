@@ -8,7 +8,8 @@ import numpy as np
 from OCC.Display.backend import load_backend
 
 from src.occ.Table import Table
-from src.occ.helper import SelectState
+from src.occ.helper import SelectState, WingState, SuspState
+from src.occ.progress_tracker import ProgressTracker
 from src.occ.wing_pos_data import OccWingData
 
 # Needs to be loaded before qtViewer3d can be imported
@@ -37,6 +38,7 @@ class Viewer(QMainWindow):
 
         # Setup data
         self.table = None
+        self.progress_tracker = None
         self.front_sus_data: OccSusData = OccSusData()
         self.rear_sus_data: OccSusData = OccSusData()
         self.wing_positions: OccWingData = OccWingData()
@@ -127,6 +129,8 @@ class Viewer(QMainWindow):
         export_button.triggered.connect(self.process_data)
         export_menu.addAction(export_button)
 
+        self.setup_progress_tracker()
+
         # Setup status bar
         self.status_bar = self.statusBar()
         self.select_message = QLabel("No Selection")
@@ -156,6 +160,13 @@ class Viewer(QMainWindow):
             self.wing_positions.set_values(self.wing_origin)
             self.values_set = True
         data.write_car_data(template.output, self.front_sus_data, self.rear_sus_data, self.wing_positions)
+
+    def setup_progress_tracker(self):
+        """
+        Creates the progress tracker window and sets it up for use.
+        """
+        self.progress_tracker = ProgressTracker()
+        self.progress_tracker.show()
 
     def open_table(self):
         """
@@ -268,10 +279,23 @@ class Viewer(QMainWindow):
             self.message_idx = 0
             self.select_message.setText("No Selection")
             if self.selection_state == SelectState.FRONT_WING or self.selection_state == SelectState.BODY_WING or self.selection_state == SelectState.REAR_WING:
+                match self.selection_state:
+                    case SelectState.FRONT_WING:
+                        self.progress_tracker.set_wing(WingState.FRONT, True)
+                    case SelectState.BODY_WING:
+                        self.progress_tracker.set_wing(WingState.BODY, True)
+                    case SelectState.REAR_WING:
+                        self.progress_tracker.set_wing(WingState.REAR, True)
                 self.display.unregister_callback(self.on_select_wing)
             elif self.selection_state == SelectState.TRACK:
+                self.progress_tracker.set_track(True)
                 self.display.unregister_callback(self.on_select_track)
             else:
+                match self.selection_state:
+                    case SelectState.FRONT_ROD:
+                        self.progress_tracker.set_suspension(SuspState.FRONT, True)
+                    case SelectState.REAR_ROD:
+                        self.progress_tracker.set_suspension(SuspState.REAR, True)
                 self.display.unregister_callback(self.on_select_susp)
             self.selection_state = SelectState.NONE
 
@@ -290,6 +314,7 @@ class Viewer(QMainWindow):
                 self.display.unregister_callback(self.on_select_susp)
         self.selection_state = SelectState.NONE
         self.values_set = False
+        self.progress_tracker.reset()
 
 
     def on_select_susp(self, shapes, *kwargs):

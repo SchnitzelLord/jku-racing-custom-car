@@ -11,3 +11,13 @@ class SelectState(Enum):
     BODY_WING = 6
     REAR_WING = 7
     TRACK = 8
+
+
+class WingState(Enum):
+    FRONT = 0
+    BODY = 1
+    REAR = 2
+
+class SuspState(Enum):
+    FRONT = 0
+    REAR = 1
