@@ -1,5 +1,5 @@
 from PyQt5.QtGui import QColor
-from PyQt5.QtWidgets import QMainWindow, QListWidget, QListWidgetItem, QWidget, QGridLayout
+from PyQt5.QtWidgets import QMainWindow, QListWidget, QListWidgetItem, QWidget, QGridLayout, QDesktopWidget
 
 from src.occ.helper import WingState, SuspState, SelectState
 
@@ -17,6 +17,7 @@ class ProgressTracker(QMainWindow):
         self.list = self.setup_list()
         self.wing_progress: list[bool] = [False, False, False]
         self.susp_progress: list[bool] = [False, False]
+        self.move_window()
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -31,6 +32,15 @@ class ProgressTracker(QMainWindow):
         list_widget.addItem(wing_tracker)
         self.layout.addWidget(list_widget, 0, 0)
         return list_widget
+
+    def move_window(self):
+        ag = QDesktopWidget().availableGeometry()
+        sg = QDesktopWidget().screenGeometry()
+
+        widget = self.geometry()
+        x = ag.width() - widget.width()
+        y = 2 * ag.height() - sg.height() - widget.height()
+        self.move(x, y)
 
     def set_suspension(self, side: SuspState, finished: bool):
         self.susp_progress[side.value] = finished

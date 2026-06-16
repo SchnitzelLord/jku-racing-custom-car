@@ -9,6 +9,8 @@ from OCC.Display.backend import load_backend
 
 from src.occ.Table import Table
 from src.occ.helper import SelectState, WingState, SuspState
+from src.occ.controls_window import ControlsWindow
+from src.occ.instructions_window import InstructionsWindow
 from src.occ.progress_tracker import ProgressTracker
 from src.occ.wing_pos_data import OccWingData
 
@@ -38,6 +40,8 @@ class Viewer(QMainWindow):
 
         # Setup data
         self.table = None
+        self.controls = None
+        self.instructions = None
         self.progress_tracker = None
         self.front_sus_data: OccSusData = OccSusData()
         self.rear_sus_data: OccSusData = OccSusData()
@@ -75,6 +79,7 @@ class Viewer(QMainWindow):
         susp_selection_menu = menubar.addMenu("&Suspension Selection")
         wing_selection_menu = menubar.addMenu("&Wing Selection")
         export_menu = menubar.addMenu("&Export")
+        help_menu = menubar.addMenu("&Help")
         self.addToolBar(toolbar)
 
         input_button = QAction("Define Input Values", self)
@@ -129,6 +134,13 @@ class Viewer(QMainWindow):
         export_button.triggered.connect(self.process_data)
         export_menu.addAction(export_button)
 
+        controls_button = QAction("Controls", self)
+        controls_button.triggered.connect(self.open_controls)
+        help_menu.addAction(controls_button)
+        instructions_button = QAction("Selection Help", self)
+        instructions_button.triggered.connect(self.open_instructions)
+        help_menu.addAction(instructions_button)
+
         self.setup_progress_tracker()
 
         # Setup status bar
@@ -174,6 +186,14 @@ class Viewer(QMainWindow):
         """
         self.table = Table(INPUT_DIR)
         self.table.show()
+
+    def open_controls(self):
+        self.controls = ControlsWindow()
+        self.controls.show()
+
+    def open_instructions(self):
+        self.instructions = InstructionsWindow()
+        self.instructions.show()
 
     def import_step(self):
         """
