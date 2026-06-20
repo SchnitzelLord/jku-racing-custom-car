@@ -15,7 +15,12 @@ class InstructionsWindow(QMainWindow):
     def showEvent(self, event):
         super().showEvent(event)
 
-    def setup_instructions(self):
+    def setup_instructions(self) -> QListWidget:
+        """
+        Sets up the QListWidget for the instructions window and adds one QListWidgetItem per instruction to it.
+
+        :return: QListWidgetItem
+        """
         list_widget = QListWidget(self)
         list_widget.setSelectionMode(QListWidget.NoSelection)
         instructions = QListWidgetItem("Selection Help")

@@ -15,7 +15,12 @@ class ControlsWindow(QMainWindow):
     def showEvent(self, event):
         super().showEvent(event)
 
-    def setup_controls(self):
+    def setup_controls(self) -> QListWidget:
+        """
+        Sets up the QListWidget for the controls window and adds one QListWidgetItem per line to it.
+
+        :return:
+        """
         list_widget = QListWidget(self)
         list_widget.setSelectionMode(QListWidget.NoSelection)
         select_controls = QListWidgetItem("Left-Click: Select")
