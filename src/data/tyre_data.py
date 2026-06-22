@@ -247,7 +247,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
         FRICTION_K={data.friction_temp_K}			
         ROLLING_K={data.rolling_resistance_temp_K}
         SURFACE_ROLLING_K={data.surface_rolling_temp_K}
-        PERFORMANCE_CURVE=tcurve_{data.name.lower()}.lut				
+        PERFORMANCE_CURVE=tcurve_{data.name.lower().replace(" ", "")}.lut				
         GRAIN_GAMMA={data.gamma_curve_slip}				
         GRAIN_GAIN={data.grain_gain}
         BLISTER_GAMMA={data.gamma_blistering_slip}

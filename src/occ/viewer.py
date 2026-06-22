@@ -238,7 +238,6 @@ class Viewer(QMainWindow):
                         "Please Select Bottom Rear Rod (Front Left)", "Please Select Steer Rod (Front Left)",
                         "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_susp)
 
@@ -252,7 +251,6 @@ class Viewer(QMainWindow):
                         "Please Select Bottom Rear Rod (Rear Left)", "Please Select Steer Rod (Rear Left)",
                         "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_susp)
 
@@ -264,7 +262,6 @@ class Viewer(QMainWindow):
                         "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)",
                         "Please Select Steer Rod (Front Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_susp)
 
@@ -276,7 +273,6 @@ class Viewer(QMainWindow):
                         "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)",
                         "Please Select Steer Rod (Rear Left)", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_susp)
 
@@ -287,7 +283,6 @@ class Viewer(QMainWindow):
         self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)",
                         "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_track)
 
@@ -297,7 +292,6 @@ class Viewer(QMainWindow):
         self.selection_state = SelectState.FRONT_WING
         self.message = ["Please Select The Front-Most Front Left Wing Blade", "Please Select The Front-Most Front Right Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
@@ -307,7 +301,6 @@ class Viewer(QMainWindow):
         self.selection_state = SelectState.BODY_WING
         self.message = ["Please Select The Left Body Wing Blade","Please Select The Right Body Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
@@ -317,7 +310,6 @@ class Viewer(QMainWindow):
         self.selection_state = SelectState.REAR_WING
         self.message = ["Please Select The Front-Most Rear Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
-        self.change_label_color(True)
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
 
@@ -325,7 +317,6 @@ class Viewer(QMainWindow):
         if self.selection_state != SelectState.NONE:
             self.message_idx = 0
             self.select_message.setText("No Selection")
-            self.change_label_color(False)
             if self.selection_state == SelectState.FRONT_WING or self.selection_state == SelectState.BODY_WING or self.selection_state == SelectState.REAR_WING:
                 match self.selection_state:
                     case SelectState.FRONT_WING:
@@ -353,7 +344,6 @@ class Viewer(QMainWindow):
         self.curHub = [0, 0, 0]
         self.message_idx = 0
         self.select_message.setText("No Selection")
-        self.change_label_color(False)
         if self.selection_state != SelectState.NONE:
             if self.selection_state == SelectState.FRONT_WING or self.selection_state == SelectState.BODY_WING or self.selection_state == SelectState.REAR_WING:
                 self.display.unregister_callback(self.on_select_wing)
