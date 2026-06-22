@@ -83,6 +83,7 @@ class CarData:
             for i in range(num_columns):
                 if i != 0:
                     self.tyres.append(parse_tyre_data(filename, i))
+                    self.tyres.append(parse_tyre_data(filename, i)) #same front and rear without having to rewrite everything
 
     def write_car_data(self, output_path: Path, front_sus_data: OccSusData, rear_sus_data: OccSusData, wing_positions: OccWingData):
         """

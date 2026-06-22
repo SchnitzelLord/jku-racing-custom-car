@@ -229,6 +229,8 @@ class Viewer(QMainWindow):
         self.progress_tracker.set_import(True)
 
     def select_front_DWB(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.front_sus_data.isDWB = True
         self.selection_state = SelectState.FRONT_HUB
         self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Top Front Rod (Front Left)",
@@ -241,6 +243,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_DWB(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.rear_sus_data.isDWB = True
         self.selection_state = SelectState.REAR_HUB
         self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Top Front Rod (Rear Left)",
@@ -253,6 +257,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_front_STRUT(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.selection_state = SelectState.FRONT_HUB
         self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Strut Rod (Front Left)",
                         "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)",
@@ -263,6 +269,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_STRUT(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.selection_state = SelectState.REAR_HUB
         self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Strut Rod (Rear Left)",
                         "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)",
@@ -273,6 +281,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_track(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.selection_state = SelectState.TRACK
         self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)",
                         "Please Save Selection"]
@@ -282,6 +292,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_track)
 
     def select_front_wing(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.selection_state = SelectState.FRONT_WING
         self.message = ["Please Select The Front-Most Front Left Wing Blade", "Please Select The Front-Most Front Right Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -290,6 +302,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def select_body_wing(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.selection_state = SelectState.BODY_WING
         self.message = ["Please Select The Left Body Wing Blade","Please Select The Right Body Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -298,6 +312,8 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def select_rear_wing(self):
+        if self.selection_state != SelectState.NONE:
+            self.save_selection()
         self.selection_state = SelectState.REAR_WING
         self.message = ["Please Select The Front-Most Rear Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])

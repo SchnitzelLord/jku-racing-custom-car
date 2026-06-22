@@ -1,5 +1,5 @@
-import datetime
 import os
+import shutil
 from pathlib import Path
 from shutil import copytree
 from os.path import exists
@@ -25,6 +25,6 @@ class Template:
         If a folder called "JKU_Car" already exists, a new one with the current timestamp will be created and used.
         """
         if exists(self.output):
-            os.remove(self.output)
+            shutil.rmtree(self.output)
         copytree(self.source, self.output)
 
