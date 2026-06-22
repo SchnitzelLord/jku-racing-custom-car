@@ -186,8 +186,8 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
 
         if data.use_load_lut:
             load_str = f"""\
-            DX_CURVE={data.name}_dxcurve.lut
-            DY_CURVE={data.name}_dycurve.lut"""
+            DX_CURVE={data.name.lower().replace(" ","")}_dxcurve.lut
+            DY_CURVE={data.name.lower().replace(" ","")}_dycurve.lut"""
         else:
             load_str = f"""\
             DX_REF={data.dx_ref}
@@ -207,7 +207,7 @@ def write_tyre_data(data: TyreData, output_path: Path, cur_tyre_idx: int):
             DY1=-0.040
             DX0=1.6438
             DX1=-0.040
-            WEAR_CURVE={data.name.lower()}_{side.lower()}_tyre.lut		
+            WEAR_CURVE={data.name.lower().replace(" ","")}_{side.lower()}_tyre.lut		
             SPEED_SENSITIVITY={data.speed_sensitivity}
             RELAXATION_LENGTH={data.relaxation_length}	
             ROLLING_RESISTANCE_0={data.rolling_resistance}
