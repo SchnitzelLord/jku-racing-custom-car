@@ -8,7 +8,8 @@ import numpy as np
 from OCC.Display.backend import load_backend
 
 from src.occ.Table import Table
-from src.occ.helper import SelectState, WingState, SuspState
+from src.occ.helper import SelectState, WingState, SuspState, get_points, get_center_point, get_length, get_distance, \
+    calculate_camber
 from src.occ.controls_window import ControlsWindow
 from src.occ.instructions_window import InstructionsWindow
 from src.occ.progress_tracker import ProgressTracker
@@ -76,13 +77,13 @@ class Viewer(QMainWindow):
         file_menu = menubar.addMenu("&File")
         dwb_selection_menu = menubar.addMenu("&DWB Selection")
         strut_selection_menu = menubar.addMenu("&STRUT Selection")
-        susp_selection_menu = menubar.addMenu("&Suspension Selection")
+        susp_selection_menu = menubar.addMenu("&Track Selection")
         wing_selection_menu = menubar.addMenu("&Wing Selection")
         export_menu = menubar.addMenu("&Export")
         help_menu = menubar.addMenu("&Help")
         self.addToolBar(toolbar)
 
-        input_button = QAction("Define Input Values", self)
+        input_button = QAction("Change Input Values", self)
         input_button.triggered.connect(self.open_table)
         file_menu.addAction(input_button)
         select_input_button = QAction("Select Input Directory", self)
@@ -124,12 +125,10 @@ class Viewer(QMainWindow):
         rear_wing_button.triggered.connect(self.select_rear_wing)
         wing_selection_menu.addAction(rear_wing_button)
 
-        save_selection_button = QAction("Save (Current) Selection", self)
-        save_selection_button.triggered.connect(self.save_selection)
-        toolbar.addAction(save_selection_button)
         reset_button = QAction("Reset Selection", self)
         reset_button.triggered.connect(self.reset_data)
         toolbar.addAction(reset_button)
+
         export_button = QAction("Export as AC Car", self)
         export_button.triggered.connect(self.process_data)
         export_menu.addAction(export_button)
@@ -320,11 +319,11 @@ class Viewer(QMainWindow):
             if self.selection_state == SelectState.FRONT_WING or self.selection_state == SelectState.BODY_WING or self.selection_state == SelectState.REAR_WING:
                 match self.selection_state:
                     case SelectState.FRONT_WING:
-                        self.progress_tracker.set_wing(WingState.FRONT, True)
+                        self.progress_tracker.set_front_wing(True)
                     case SelectState.BODY_WING:
-                        self.progress_tracker.set_wing(WingState.BODY, True)
+                        self.progress_tracker.set_body_wing(True)
                     case SelectState.REAR_WING:
-                        self.progress_tracker.set_wing(WingState.REAR, True)
+                        self.progress_tracker.set_rear_wing(True)
                 self.display.unregister_callback(self.on_select_wing)
             elif self.selection_state == SelectState.TRACK:
                 self.progress_tracker.set_track(True)
@@ -332,9 +331,9 @@ class Viewer(QMainWindow):
             else:
                 match self.selection_state:
                     case SelectState.FRONT_ROD:
-                        self.progress_tracker.set_suspension(SuspState.FRONT, True)
+                        self.progress_tracker.set_front_suspension(True)
                     case SelectState.REAR_ROD:
-                        self.progress_tracker.set_suspension(SuspState.REAR, True)
+                        self.progress_tracker.set_rear_suspension(True)
                 self.display.unregister_callback(self.on_select_susp)
             self.selection_state = SelectState.NONE
 
@@ -386,8 +385,6 @@ class Viewer(QMainWindow):
                     self.front_sus_data.wheelbase = get_distance(self.front_HUB, self.curHub)
                     self.rear_sus_data.static_camber = camber
                     self.selection_state = SelectState.REAR_ROD
-            self.select_message.setText(self.message[self.message_idx])
-            self.message_idx += 1
         elif self.selection_state == SelectState.FRONT_ROD or self.selection_state == SelectState.REAR_ROD:
             for shape in shapes:
                 t = TopologyExplorer(shape)
@@ -407,8 +404,10 @@ class Viewer(QMainWindow):
                         self.rear_sus_data.toe_out = get_length(vertices_coord)
                     elif self.message_idx == 5:
                         self.rear_sus_data.toe_out = get_length(vertices_coord)
-            self.select_message.setText(self.message[self.message_idx])
-            self.message_idx += 1
+        self.select_message.setText(self.message[self.message_idx])
+        self.message_idx += 1
+        if self.message_idx == len(self.message):
+            self.save_selection()
 
     def on_select_track(self, shapes, *kwargs):
         for shape in shapes:
@@ -427,6 +426,8 @@ class Viewer(QMainWindow):
                 self.rear_sus_data.track_width = distance
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
+        if self.message_idx == len(self.message):
+            self.save_selection()
 
     def on_select_wing(self, shapes, *kwargs):
         """
@@ -445,20 +446,10 @@ class Viewer(QMainWindow):
                 vertices_coord.append([p.X(), p.Y(), p.Z()])
             center = get_center_point(vertices_coord)
             self.wing_positions.point_list.append([center.X(), center.Y(), center.Z()])
-            """if self.selection_state == SelectState.FRONT_WING:
-                self.wing_positions.front_wing.append(center.X())
-                self.wing_positions.front_wing.append(center.Y())
-                self.wing_positions.front_wing.append(center.Z())
-            elif self.selection_state == SelectState.BODY_WING:
-                self.wing_positions.body_wing.append(center.X())
-                self.wing_positions.body_wing.append(center.Y())
-                self.wing_positions.body_wing.append(center.Z())
-            elif self.selection_state == SelectState.REAR_WING:
-                self.wing_positions.rear_wing.append(center.X())
-                self.wing_positions.rear_wing.append(center.Y())
-                self.wing_positions.rear_wing.append(center.Z())"""
             self.select_message.setText(self.message[self.message_idx])
             self.message_idx += 1
+            if self.message_idx == len(self.message):
+                self.save_selection()
 
     def select_input(self):
         """
@@ -487,105 +478,3 @@ class Viewer(QMainWindow):
             self.select_message.setStyleSheet("background-color: rgb(255, 255, 255);")
 
 
-def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
-    """
-    Calculates the needed connection points for the suspension based off the selected shape in the GUI.
-    It takes the closest and farthest points as the two attachment points and divides their coordinates by 1000 to go from *mm* to *m*.
-
-    :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
-    :param hub_point: The wheel hub center point which is used as reference.
-    :return: A list of the closest and farthest vertices in relation to the hub point, that will be used for the suspension. The first element is the closest and the second element is the farthest.
-    """
-    min_point: list[float] = []
-    min_distance: float = 1000000000
-    max_point: list[float] = []
-    max_distance: float = 0
-    for vertex in vertices:
-        cur_vector = [vertex[0] - hub_point[0], vertex[1] - hub_point[1], vertex[2] - hub_point[2]]
-        cur_distance = math.sqrt(
-            math.pow(cur_vector[0], 2) + math.pow(cur_vector[1], 2) + math.pow(cur_vector[2], 2))
-        if cur_distance < min_distance:
-            min_distance = cur_distance
-            min_point = list(vertex)
-        if cur_distance > max_distance:
-            max_distance = cur_distance
-            max_point = list(vertex)
-    min_point[0] = min_point[0] / 1000  # needs to be inverted, since ac expects x to be in the opposite direction
-    min_point[1] = min_point[1] / 1000
-    min_point[2] = min_point[2] / 1000
-    max_point[0] = max_point[0] / 1000
-    max_point[1] = max_point[1] / 1000
-    max_point[2] = max_point[2] / 1000
-    point_list = [min_point, max_point]
-    return point_list
-
-
-def get_center_point(vertices: list[list[float]]) -> gp_Pnt:
-    """
-    Calculates the center point of the selected shape in the GUI.
-    For ease of use and implementation, it averages out the the x, y and z coordinates of all vertices of the shape.
-
-    :param vertices: The selected shape represented as a list of vertices. Each vertex is again a list of coordinates.
-    :return: The center point of the given shape.
-    """
-    total_x = 0
-    total_y = 0
-    total_z = 0
-    length = len(vertices)
-    for vertex in vertices:
-        total_x += vertex[0]
-        total_y += vertex[1]
-        total_z += vertex[2]
-    return gp_Pnt(total_x / length, total_y / length, total_z / length)
-
-
-def get_distance(point1: list[float], point2: list[float]) -> float:
-    """
-    Calculates the distance between two points.
-
-    :param point1: The first point
-    :param point2: The second point
-    :return: The absolute distance between the two points.
-    """
-    distance = math.sqrt(
-        math.pow(point1[0] - point2[0], 2) + math.pow(point1[1] - point2[1], 2) + math.pow(point1[2] - point2[2], 2))
-    return round(distance / 1000, 2)
-
-
-def get_length(vertices: list[list[float]]) -> float:
-    """
-    Gets the length of a shape by calculating the maximum distance between two points.
-
-    :param vertices: The shape represented as a list of vertices. Each vertex is again a list of coordinates.
-    :return: The length of the given shape.
-    """
-    max_dist = -1
-    for a, b in combinations(vertices, 2):
-        dist = math.dist(a, b)
-        if dist > max_dist:
-            max_dist = dist
-    return round(max_dist / 1000, 2)
-
-
-def calculate_camber(vertices: list[list[float]], center: list[float]) -> float: #bad
-    """
-    Calculates the static camber of a wheel based on its vertices.
-
-    :param vertices: The wheel given as a list of vertices. Each vertex is again a list of coordinates.
-    :param center: The center point of the wheel.
-    :return: The static camber of the wheel in relation to the y-axis, given in degrees.
-    """
-    for vertex in vertices:
-        vertex[0] -= center[0]
-        vertex[1] -= center[1]
-        vertex[2] -= center[2]
-    vertex_array = np.array(vertices)
-    convolution = np.cov(vertex_array.T)
-    eigenvalues, eigenvectors = np.linalg.eigh(convolution)
-    wheel_axis = eigenvectors[:, np.argmax(eigenvalues)]
-    if wheel_axis[1] < 0:
-        wheel_axis = -wheel_axis
-    degrees = math.acos((wheel_axis[1]) / math.sqrt(
-        math.pow(wheel_axis[0], 2) + math.pow(wheel_axis[1], 2) + math.pow(wheel_axis[2], 2)))
-    degrees = -math.degrees(degrees)
-    return round(degrees, 2)

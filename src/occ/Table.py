@@ -9,7 +9,6 @@ from PyQt5.QtWidgets import QMainWindow, QListWidget, QGridLayout, QLabel, QList
 
 class Table(QMainWindow):
     def __init__(self, csv_path: Path):
-
         super().__init__()
 
         self.input = csv_path
@@ -27,6 +26,13 @@ class Table(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
+
+    def closeEvent(self, event):
+        item: QListWidgetItem = self.list.currentItem()
+        if item is not None:
+            self.save_content(item)
+        event.accept()
+
 
     def setup_file_list(self) -> QListWidget:
         file_list = QListWidget(self)

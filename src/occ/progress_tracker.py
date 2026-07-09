@@ -31,12 +31,18 @@ class ProgressTracker(QMainWindow):
         list_widget = QListWidget(self)
         import_tracker = QListWidgetItem("Import STEP files")
         list_widget.addItem(import_tracker)
-        suspension_tracker = QListWidgetItem("Select Suspension (0/2)")
-        list_widget.addItem(suspension_tracker)
+        suspension_front_tracker = QListWidgetItem("Select Front Suspension")
+        list_widget.addItem(suspension_front_tracker)
+        suspension_rear_tracker = QListWidgetItem("Select Rear Suspension")
+        list_widget.addItem(suspension_rear_tracker)
         track_tracker = QListWidgetItem("Select Track")
         list_widget.addItem(track_tracker)
-        wing_tracker = QListWidgetItem("Select Wings (0/3)")
-        list_widget.addItem(wing_tracker)
+        wing_front_tracker = QListWidgetItem("Select Front Wing")
+        list_widget.addItem(wing_front_tracker)
+        wing_body_tracker = QListWidgetItem("Select Body Wing")
+        list_widget.addItem(wing_body_tracker)
+        wing_rear_tracker = QListWidgetItem("Select Rear Wing")
+        list_widget.addItem(wing_rear_tracker)
         export_tracker = QListWidgetItem("Export car")
         list_widget.addItem(export_tracker)
         self.layout.addWidget(list_widget, 0, 0)
@@ -67,27 +73,29 @@ class ProgressTracker(QMainWindow):
         else:
             import_item.setBackground(QColor(255, 255, 255))
 
-    def set_suspension(self, side: SuspState, finished: bool):
+    def set_front_suspension(self, finished: bool):
         """
-        Sets the progress of selecting the suspension parts.
+        Sets the progress of selecting the front suspension.
 
-        :param side: Which side has been selected
-        :param finished: If it has been selected or reset
+        :param finished: If it has been selected or not
         """
-        self.susp_progress[side.value] = finished
-        nr_of_finished = 0
-        for susp in self.susp_progress:
-            if susp:
-                nr_of_finished += 1
-        susp_item = self.list.item(1)
-        if susp_item is not None:
-            susp_item.setText(f"Select Suspension ({nr_of_finished}/2)")
-            if nr_of_finished == 2:
-                susp_item.setBackground(QColor(0, 255, 0))
-            elif nr_of_finished != 0:
-                susp_item.setBackground(QColor(255, 255, 0))
-            else:
-                susp_item.setBackground(QColor(255, 255, 255))
+        suspension_item = self.list.item(1)
+        if finished:
+            suspension_item.setBackground(QColor(0, 255, 0))
+        else:
+            suspension_item.setBackground(QColor(255, 255, 255))
+
+    def set_rear_suspension(self, finished: bool):
+        """
+        Sets the progress of selecting the rear suspension.
+
+        :param finished: If it has been selected or not
+        """
+        suspension_item = self.list.item(2)
+        if finished:
+            suspension_item.setBackground(QColor(0, 255, 0))
+        else:
+            suspension_item.setBackground(QColor(255, 255, 255))
 
     def set_track(self, finished: bool):
         """
@@ -95,33 +103,47 @@ class ProgressTracker(QMainWindow):
 
         :param finished: If it has been selected or not
         """
-        track_item = self.list.item(2)
+        track_item = self.list.item(3)
         if finished:
             track_item.setBackground(QColor(0, 255, 0))
         else:
             track_item.setBackground(QColor(255, 255, 255))
 
-    def set_wing(self, side: WingState, finished: bool):
+    def set_front_wing(self, finished: bool):
         """
-        Sets the progress of selecting the wings.
+        Sets the progress of selecting the front wing.
 
-        :param side: Which wing has been selected
-        :param finished: If it has been selected or reset
+        :param finished: If it has been selected or not
         """
-        self.wing_progress[side.value] = finished
-        nr_of_finished = 0
-        for wing in self.wing_progress:
-            if wing:
-                nr_of_finished += 1
-        wing_item = self.list.item(3)
-        if wing_item is not None:
-            wing_item.setText(f"Select Wings ({nr_of_finished}/3)")
-            if nr_of_finished == 3:
-                wing_item.setBackground(QColor(0, 255, 0))
-            elif nr_of_finished != 0:
-                wing_item.setBackground(QColor(255, 255, 0))
-            else:
-                wing_item.setBackground(QColor(255, 255, 255))
+        wing_item = self.list.item(4)
+        if finished:
+            wing_item.setBackground(QColor(0, 255, 0))
+        else:
+            wing_item.setBackground(QColor(255, 255, 255))
+
+    def set_body_wing(self, finished: bool):
+        """
+        Sets the progress of selecting the body wing.
+
+        :param finished: If it has been selected or not
+        """
+        wing_item = self.list.item(5)
+        if finished:
+            wing_item.setBackground(QColor(0, 255, 0))
+        else:
+            wing_item.setBackground(QColor(255, 255, 255))
+
+    def set_rear_wing(self, finished: bool):
+        """
+        Sets the progress of selecting the rear wing.
+
+        :param finished: If it has been selected or not
+        """
+        wing_item = self.list.item(6)
+        if finished:
+            wing_item.setBackground(QColor(0, 255, 0))
+        else:
+            wing_item.setBackground(QColor(255, 255, 255))
 
     def set_export(self, finished: bool):
         """
@@ -129,7 +151,7 @@ class ProgressTracker(QMainWindow):
 
         :param finished: If it has been exported or reset
         """
-        export_item = self.list.item(4)
+        export_item = self.list.item(7)
         if finished:
             export_item.setBackground(QColor(0, 255, 0))
         else:
@@ -139,10 +161,10 @@ class ProgressTracker(QMainWindow):
         """
         Resets the progress of everything besides the import.
         """
-        self.set_suspension(SuspState.FRONT, False)
-        self.set_suspension(SuspState.REAR, False)
+        self.set_front_suspension(False)
+        self.set_rear_suspension(False)
         self.set_track(False)
-        self.set_wing(WingState.FRONT, False)
-        self.set_wing(WingState.BODY, False)
-        self.set_wing(WingState.REAR, False)
+        self.set_front_wing(False)
+        self.set_body_wing(False)
+        self.set_rear_wing(False)
         self.set_export(False)
