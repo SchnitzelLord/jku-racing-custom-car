@@ -50,6 +50,8 @@ class Viewer(QMainWindow):
         # variables that describe the current states of the selection
         self.selection_state = SelectState.NONE
         self.values_set = False
+        self.placement: bool = False
+        self.last_selection = None
 
         self.curHub: list[float] = [0, 0, 0]
         self.front_HUB: list[float] = [0, 0, 0]
@@ -128,6 +130,10 @@ class Viewer(QMainWindow):
         reset_button = QAction("Reset Selection", self)
         reset_button.triggered.connect(self.reset_data)
         toolbar.addAction(reset_button)
+
+        continue_button = QAction("Continue", self)
+        continue_button.triggered.connect(self.continue_selection)
+        toolbar.addAction(continue_button)
 
         export_button = QAction("Export as AC Car", self)
         export_button.triggered.connect(self.process_data)
@@ -230,6 +236,13 @@ class Viewer(QMainWindow):
     def select_front_DWB(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the front left tyre and suspension are fully visible (Top Down). Afterwards press continue",
+                self.select_front_DWB)
+            return
+        else:
+            self.placement = False
         self.front_sus_data.isDWB = True
         self.selection_state = SelectState.FRONT_HUB
         self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Top Front Rod (Front Left)",
@@ -243,6 +256,13 @@ class Viewer(QMainWindow):
     def select_rear_DWB(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the rear left tyre and suspension are fully visible (Top Down). Afterwards press continue",
+                self.select_rear_DWB)
+            return
+        else:
+            self.placement = False
         self.rear_sus_data.isDWB = True
         self.selection_state = SelectState.REAR_HUB
         self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Top Front Rod (Rear Left)",
@@ -256,6 +276,13 @@ class Viewer(QMainWindow):
     def select_front_STRUT(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the front left tyre and suspension are fully visible (Top Down). Afterwards press continue",
+                self.select_front_STRUT)
+            return
+        else:
+            self.placement = False
         self.selection_state = SelectState.FRONT_HUB
         self.message = ["Please Select Tyre Rubber (Front Left)", "Please Select Strut Rod (Front Left)",
                         "Please Select Bottom Front Rod (Front Left)", "Please Select Bottom Rear Rod (Front Left)",
@@ -267,6 +294,13 @@ class Viewer(QMainWindow):
     def select_rear_STRUT(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the rear left tyre and suspension are fully visible (Top Down). Afterwards press continue",
+                self.select_rear_STRUT)
+            return
+        else:
+            self.placement = False
         self.selection_state = SelectState.REAR_HUB
         self.message = ["Please Select Tyre Rubber (Rear Left)", "Please Select Strut Rod (Rear Left)",
                         "Please Select Bottom Front Rod (Rear Left)", "Please Select Bottom Rear Rod (Rear Left)",
@@ -278,6 +312,12 @@ class Viewer(QMainWindow):
     def select_track(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode("Ensure that both tyre on the right side are fully visible. Afterwards press continue",
+                                self.select_track)
+            return
+        else:
+            self.placement = False
         self.selection_state = SelectState.TRACK
         self.message = ["Please Select Tyre Rubber (Front Right)", "Please Select Tyre Rubber (Rear Right)",
                         "Please Save Selection"]
@@ -288,8 +328,16 @@ class Viewer(QMainWindow):
     def select_front_wing(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the entire front wing is fully visible (Top Down). Afterwards press continue",
+                self.select_front_wing)
+            return
+        else:
+            self.placement = False
         self.selection_state = SelectState.FRONT_WING
-        self.message = ["Please Select The Front-Most Front Left Wing Blade", "Please Select The Front-Most Front Right Wing Blade", "Please Save Selection"]
+        self.message = ["Please Select The Front-Most Front Left Wing Blade",
+                        "Please Select The Front-Most Front Right Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
@@ -297,8 +345,16 @@ class Viewer(QMainWindow):
     def select_body_wing(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the body around the seat is fully visible (Top Down). Afterwards press continue",
+                self.select_body_wing)
+            return
+        else:
+            self.placement = False
         self.selection_state = SelectState.BODY_WING
-        self.message = ["Please Select The Left Body Wing Blade","Please Select The Right Body Wing Blade", "Please Save Selection"]
+        self.message = ["Please Select The Left Body Wing Blade", "Please Select The Right Body Wing Blade",
+                        "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
         self.message_idx += 1
         self.display.register_select_callback(self.on_select_wing)
@@ -306,6 +362,13 @@ class Viewer(QMainWindow):
     def select_rear_wing(self):
         if self.selection_state != SelectState.NONE:
             self.save_selection()
+        if not self.placement:
+            self.placement_mode(
+                "Ensure that the entire rear wing is fully visible (Top Down). Afterwards press continue",
+                self.select_rear_wing)
+            return
+        else:
+            self.placement = False
         self.selection_state = SelectState.REAR_WING
         self.message = ["Please Select The Front-Most Rear Wing Blade", "Please Save Selection"]
         self.select_message.setText(self.message[self.message_idx])
@@ -354,6 +417,23 @@ class Viewer(QMainWindow):
         self.values_set = False
         self.progress_tracker.reset()
 
+    def continue_selection(self):
+        """
+        Exits placement mode and continues with selection
+        """
+        if self.last_selection is not None:
+            self.last_selection()
+
+    def placement_mode(self, text, mode):
+        """
+        Sets the text of the status bar and enters "placement" mode
+
+        :param text: Text to be displayed i nthe status bar
+        :param mode: The last selection that was started
+        """
+        self.select_message.setText(text)
+        self.placement = True
+        self.last_selection = mode
 
     def on_select_susp(self, shapes, *kwargs):
         """
@@ -410,6 +490,13 @@ class Viewer(QMainWindow):
             self.save_selection()
 
     def on_select_track(self, shapes, *kwargs):
+        """
+        If the viewer is in selection mode, the currently selected shape will be processed.
+        The shape is turned into a list of vertices and the needed points will be extracted.
+
+        :param shapes: The selected shape as a list of TopoDS_Shape.
+        :param kwargs: Arguments passed through selection callback. These are not used.
+        """
         for shape in shapes:
             t = TopologyExplorer(shape)
             vertices_shapes = t.vertices()
@@ -476,5 +563,3 @@ class Viewer(QMainWindow):
             self.select_message.setStyleSheet("background-color: rgb(255, 255, 0);")
         else:
             self.select_message.setStyleSheet("background-color: rgb(255, 255, 255);")
-
-
