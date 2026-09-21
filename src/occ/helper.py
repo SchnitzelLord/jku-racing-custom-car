@@ -27,6 +27,17 @@ class SuspState(Enum):
     FRONT = 0
     REAR = 1
 
+class LastPressed(Enum):
+    NONE = 0
+    FRONT_DWB = 1
+    REAR_DWB = 2
+    FRONT_STRUT = 3
+    REAR_STRUT = 4
+    TRACK = 5
+    FRONT_WING = 6
+    BODY_WING = 7
+    REAR_WING = 8
+
 
 def get_points(vertices: list[list[float]], hub_point: list[float]) -> list[list[float]]:
     """

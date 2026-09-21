@@ -9,7 +9,7 @@ from OCC.Display.backend import load_backend
 
 from src.occ.Table import Table
 from src.occ.helper import SelectState, WingState, SuspState, get_points, get_center_point, get_length, get_distance, \
-    calculate_camber
+    calculate_camber, LastPressed
 from src.occ.controls_window import ControlsWindow
 from src.occ.instructions_window import InstructionsWindow
 from src.occ.progress_tracker import ProgressTracker
@@ -49,6 +49,7 @@ class Viewer(QMainWindow):
         self.wing_positions: OccWingData = OccWingData()
         # variables that describe the current states of the selection
         self.selection_state = SelectState.NONE
+        self.last_pressed = LastPressed.NONE
         self.values_set = False
         self.placement: bool = False
         self.last_selection = None
@@ -234,6 +235,9 @@ class Viewer(QMainWindow):
         self.progress_tracker.set_import(True)
 
     def select_front_DWB(self):
+        if self.last_pressed == LastPressed.FRONT_DWB:
+            return
+        self.last_pressed = LastPressed.FRONT_DWB
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -254,6 +258,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_DWB(self):
+        if self.last_pressed == LastPressed.REAR_DWB:
+            return
+        self.last_pressed = LastPressed.REAR_DWB
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -274,6 +281,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_front_STRUT(self):
+        if self.last_pressed == LastPressed.FRONT_STRUT:
+            return
+        self.last_pressed = LastPressed.FRONT_STRUT
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -292,6 +302,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_rear_STRUT(self):
+        if self.last_pressed == LastPressed.REAR_STRUT:
+            return
+        self.last_pressed = LastPressed.REAR_STRUT
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -310,6 +323,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_susp)
 
     def select_track(self):
+        if self.last_pressed == LastPressed.TRACK:
+            return
+        self.last_pressed = LastPressed.TRACK
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -326,6 +342,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_track)
 
     def select_front_wing(self):
+        if self.last_pressed == LastPressed.FRONT_WING:
+            return
+        self.last_pressed = LastPressed.FRONT_WING
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -343,6 +362,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def select_body_wing(self):
+        if self.last_pressed == LastPressed.BODY_WING:
+            return
+        self.last_pressed = LastPressed.BODY_WING
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -360,6 +382,9 @@ class Viewer(QMainWindow):
         self.display.register_select_callback(self.on_select_wing)
 
     def select_rear_wing(self):
+        if self.last_pressed == LastPressed.REAR_WING:
+            return
+        self.last_pressed = LastPressed.REAR_WING
         if self.selection_state != SelectState.NONE:
             self.save_selection()
         if not self.placement:
@@ -399,6 +424,7 @@ class Viewer(QMainWindow):
                         self.progress_tracker.set_rear_suspension(True)
                 self.display.unregister_callback(self.on_select_susp)
             self.selection_state = SelectState.NONE
+            self.last_pressed = LastPressed.NONE
 
     def reset_data(self):
         self.front_sus_data = OccSusData()
@@ -414,6 +440,7 @@ class Viewer(QMainWindow):
             else:
                 self.display.unregister_callback(self.on_select_susp)
         self.selection_state = SelectState.NONE
+        self.last_pressed = LastPressed.NONE
         self.values_set = False
         self.progress_tracker.reset()
 
@@ -421,7 +448,8 @@ class Viewer(QMainWindow):
         """
         Exits placement mode and continues with selection
         """
-        if self.last_selection is not None:
+        if self.last_selection is not None and self.selection_state == SelectState.NONE:
+            self.last_pressed = LastPressed.NONE
             self.last_selection()
 
     def placement_mode(self, text, mode):
