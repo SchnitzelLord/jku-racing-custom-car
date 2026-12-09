@@ -1,5 +1,5 @@
-# AC Modding Tool
-This is a tool to simplify the process of transfering a real car into assetto corsa. It was originally developed for the formula student racing team JKU Racing.
+# Assetto Corsa Custom Car Creator (A4C)
+This is a tool to simplify the process of transferring a real car into Assetto Corsa. It was originally developed for the Formula Student racing team JKU Racing.
 
 The build can be downloaded at https://github.com/SchnitzelLord/jku-racing-custom-car/releases/latest
 
